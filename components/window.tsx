@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Mark } from "./mark";
 
-export function Traffic() {
+function Traffic() {
   return (
     <span className="traffic" aria-hidden="true">
       <i />

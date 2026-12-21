@@ -227,12 +227,6 @@ nav a:hover {
   min-height: clamp(550px, 74vh, 640px);
 }
 
-.split > .traffic {
-  position: absolute;
-  left: 21px;
-  top: 20px;
-}
-
 .hero {
   display: flex;
   flex-direction: column;
@@ -640,7 +634,6 @@ footer nav {
     min-height: 0;
   }
 
-  .split > .traffic,
   .hero > img {
     display: none;
   }
