@@ -1,0 +1,39 @@
+<!doctype html>
+<!--
+  The share image. `sh design/render.sh` draws it into app/opengraph-image.jpg.
+  Slack and some other apps crop it to the middle square, so the artwork fills
+  exactly that square and the words sit outside it.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Share image</title>
+    <style>
+      body {
+        margin: 0;
+        width: 1200px;
+        height: 630px;
+        display: grid;
+        grid-template-columns: 285px 630px 285px;
+        align-items: center;
+        justify-items: center;
+        overflow: hidden;
+        background: #fffefa;
+        color: #183e35;
+        font: 400 92px / 1 Georgia, serif;
+        letter-spacing: -0.055em;
+      }
+      img {
+        width: 630px;
+        height: 630px;
+        object-fit: cover;
+        object-position: 50% 62%;
+      }
+    </style>
+  </head>
+  <body>
+    <span>Meet</span>
+    <img src="../app/coast.webp" alt="" />
+    <span>Skink.</span>
+  </body>
+</html>

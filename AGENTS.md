@@ -35,8 +35,8 @@ pnpm build
 
 - Keep the look in step with the app's first-run design: ivory windows on a sage gradient, tight Georgia headlines, system sans for everything else.
 - Only the demo is drawn as an app window with window controls. A picture isn't an app, so don't dress it as one.
-- `public/mark.svg` is the mark. `app/icon.svg` is a copy of it, so change both. Skink's app draws its icon from the same mark (`branding/icon.svg` in `samuelcole/skink-gecko`), so a change to it belongs in both repos.
-- Retake `app/opengraph-image.png` (1200×630) when the top of the page changes.
+- `public/mark.svg` is the mark. `app/icon.svg` is a copy of it, so change both, then run `sh design/render.sh`. Skink's app draws its icon from the same mark (`branding/icon.svg` in `samuelcole/skink-gecko`), so a change to it belongs in both repos.
+- The share image is `design/share-image.html`, drawn by `sh design/render.sh`. Slack crops it to the middle square, so keep the artwork whole inside that square and any words outside it.
 - The artwork isn't covered by the code's license. Don't add artwork without knowing who made it and that they agreed.
 
 ## Code
