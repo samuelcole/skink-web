@@ -2,7 +2,6 @@ import Image from "next/image";
 import { Demo } from "@/components/demo";
 import { Levels } from "@/components/levels";
 import { Mark } from "@/components/mark";
-import { Traffic } from "@/components/window";
 import { getRelease, REPO_URL } from "@/lib/release";
 import coast from "./coast.webp";
 
@@ -64,7 +63,6 @@ export default async function Home() {
 
       <main>
         <section className="window split">
-          <Traffic />
           <div className="hero">
             <Mark size={62} />
             <h1>Meet Skink.</h1>
