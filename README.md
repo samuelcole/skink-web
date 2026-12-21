@@ -21,3 +21,7 @@ Set `NEXT_PUBLIC_SITE_URL` to the site's address for share links and the sitemap
 - `app/globals.css`: colors, type and window shapes, from Carman Nareau's first-run design.
 - `app/coast.webp` and `public/mark.svg`: artwork from the same design. `app/icon.svg` is a copy of the mark.
 - `app/opengraph-image.png`: a 1200×630 capture of the top of the page. Retake it when that changes.
+
+## License
+
+The code is under the [Apache License 2.0](LICENSE). The artwork isn't covered by it: `app/coast.webp`, `app/icon.svg`, `app/opengraph-image.png` and `public/mark.svg`.
