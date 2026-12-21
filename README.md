@@ -1,0 +1,23 @@
+# Skink web
+
+The marketing site for [Skink](https://github.com/samuelcole/skink-gecko): one page, built with Next.js and React.
+
+```sh
+pnpm install
+pnpm dev        # http://localhost:3000
+pnpm lint
+pnpm typecheck
+pnpm build
+```
+
+Set `NEXT_PUBLIC_SITE_URL` to the site's address for share links and the sitemap. On Vercel it falls back to the project's production domain.
+
+## What's where
+
+- `app/page.tsx`: the page and most of its copy.
+- `components/demo.tsx`: the sample task and shared link. All data is made up and nothing is requested.
+- `components/levels.tsx`: the "You set the limit" slider. Its names and behavior match the app's acting levels.
+- `lib/release.ts`: finds the newest release with a Mac app, checked hourly, with a pinned release as the fallback.
+- `app/globals.css`: colors, type and window shapes, from Carman Nareau's first-run design.
+- `app/coast.webp` and `public/mark.svg`: artwork from the same design. `app/icon.svg` is a copy of the mark.
+- `app/opengraph-image.png`: a 1200×630 capture of the top of the page. Retake it when that changes.
