@@ -9,7 +9,7 @@ How agents change this site. [`AGENTS.md`](../AGENTS.md) has the commands and th
 | [start](../.agents/skills/start/SKILL.md) | A clear scope, and a branch in its own worktree |
 | [orchestrate](../.agents/skills/orchestrate/SKILL.md) | The change, built and looked at |
 | [finalize](../.agents/skills/finalize/SKILL.md) | A reviewed, checked PR waiting for the maintainer |
-| [merge](../.agents/skills/merge/SKILL.md) | The approved PR on `main`, and deployed if that was approved too |
+| [merge](../.agents/skills/merge/SKILL.md) | The approved PR on `main`, and checked on the live site |
 | [pre-close](../.agents/skills/pre-close/SKILL.md) | Nothing lost when a session ends |
 
 "The maintainer" is Skink's lead, Sam. Run the skills in order without asking again between them, and stop at the PR. A typo doesn't need ceremony: the steps are short when the change is.
@@ -57,14 +57,14 @@ Review closely, with a second reviewer on security, anything that takes input fr
 
 ## What the maintainer decides
 
-- merging, and deploying to production;
+- merging, which also deploys, and any deploy or rollback outside a merge;
 - new product scope, new pages, and anything the site promises;
 - accounts, domains, environment variables, analytics and other outside services;
 - artwork, and whether its maker has agreed to it;
 - contacting anyone outside the repo.
 
-Approval is the maintainer's own words in the session, their GitHub review, or `/merge`. It covers the PR it names at the head they saw. Approval to merge isn't approval to deploy, unless they say both.
+Approval is the maintainer's own words in the session, their GitHub review, or `/merge`. It covers the PR it names at the head they saw. It covers the deploy that the merge causes.
 
 ## Deploying
 
-The site is on Vercel, and deploys are made by hand: GitHub isn't connected. Deploy only what's on `main`, from the root checkout, as [merge](../.agents/skills/merge/SKILL.md) describes.
+The site is on Vercel, connected to this repo. Every push to a branch builds a preview, and every merge to `main` goes live at <https://meetskink.com>. So a PR must be ready for visitors when it merges. [merge](../.agents/skills/merge/SKILL.md) says how to check the result.
