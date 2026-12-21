@@ -19,8 +19,8 @@ pnpm build
 
 ## Every change
 
-- Work on a `sam/<slug>` branch (`sam/skk-<n>-<slug>` for a tracker issue) and open a PR to `main`. Never push to `main`. Only the maintainer approves a merge or a deploy, and merging doesn't deploy.
-- `pnpm lint`, `pnpm typecheck` and `pnpm build` each exit 0. There is no CI, so nobody else catches a failure.
+- Work on a `sam/<slug>` branch (`sam/skk-<n>-<slug>` for a tracker issue) and open a PR to `main`. Never push to `main`. Only the maintainer approves a merge, and **merging puts the change live**.
+- `pnpm lint`, `pnpm typecheck` and `pnpm build` each exit 0. There are no automated tests or lint in CI: Vercel only checks that the PR builds.
 - Look at the page at 1440 and 390 px wide, and use whatever you changed with the keyboard too.
 - The repo is public. No internal project names, partner material, strategy, tokens or personal data in code, commits or PRs.
 
@@ -52,4 +52,4 @@ pnpm build
 
 - `.env.local` holds a Vercel token. Never print it, and list only the names of its variables.
 - `lib/release.ts` falls back to a pinned release when GitHub can't be reached. After an app release, check that the pinned one still downloads.
-- `.vercel/` and `.env.local` exist only in the root checkout, not in worktrees. Deploy from the root checkout.
+- `.vercel/` and `.env.local` exist only in the root checkout, not in worktrees. Run `vercel` commands from the root checkout.

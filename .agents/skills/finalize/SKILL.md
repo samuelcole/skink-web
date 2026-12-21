@@ -20,5 +20,5 @@ Rules: [the workflow](../../../docs/agent-workflow.md).
    gh pr create --repo samuelcole/skink-web --base main --title "<title>" --body "<body>"
    ```
 
-   Say what changes for a visitor, how it was checked, what wasn't tested, anything also fixed, and whether it needs a deploy. Give desktop and phone screenshots to the maintainer if it changes how the page looks.
+   Say what changes for a visitor, how it was checked, what wasn't tested, and anything also fixed. Check that the PR's `Vercel` check passes. Give desktop and phone screenshots to the maintainer if it changes how the page looks.
 8. **Report** the PR, its head commit and what's left to decide, and stop. A later push means repeating the steps it touches.

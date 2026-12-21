@@ -12,6 +12,8 @@ pnpm build
 
 Set `NEXT_PUBLIC_SITE_URL` to the site's address for share links and the sitemap. On Vercel it falls back to the project's production domain.
 
+Vercel builds a preview for each pull request, and merging to `main` puts the change live.
+
 ## What's where
 
 - `app/page.tsx`: the page and most of its copy.
