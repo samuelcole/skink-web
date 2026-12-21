@@ -1,6 +1,6 @@
 # Agent instructions
 
-Skink web is Skink's site: a Next.js and React app that is one marketing page today. It lives at the address in `NEXT_PUBLIC_SITE_URL`. [`README.md`](README.md) says what each file does.
+Skink web is Skink's site: a Next.js and React app that is one marketing page today. It's live at <https://meetskink.com>. [`README.md`](README.md) says what each file does.
 
 Work here follows [`docs/agent-workflow.md`](docs/agent-workflow.md): branches, evidence, review, deploying, and what the maintainer decides. Its skills (`start`, `orchestrate`, `finalize`, `merge`, `pre-close`) are in `.agents/skills/`, and its reviewer is in `.agents/roles/`. This file has what every change needs to know.
 
@@ -19,7 +19,7 @@ pnpm build
 
 ## Every change
 
-- Work on a `sam/<slug>` branch and open a PR to `main`. Never push to `main`. Only the maintainer approves a merge or a deploy, and merging doesn't deploy.
+- Work on a `sam/<slug>` branch (`sam/skk-<n>-<slug>` for a tracker issue) and open a PR to `main`. Never push to `main`. Only the maintainer approves a merge or a deploy, and merging doesn't deploy.
 - `pnpm lint`, `pnpm typecheck` and `pnpm build` each exit 0. There is no CI, so nobody else catches a failure.
 - Look at the page at 1440 and 390 px wide, and use whatever you changed with the keyboard too.
 - The repo is public. No internal project names, partner material, strategy, tokens or personal data in code, commits or PRs.

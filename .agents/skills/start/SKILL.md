@@ -20,7 +20,7 @@ Rules: [the workflow](../../../docs/agent-workflow.md).
    ```
 
    Squash-merged branches still show as unmerged: check for a merged PR before calling one unfinished. Resume a branch that already does this, unless someone else is on it.
-3. **Make the worktree,** from the root checkout:
+3. **Make the worktree,** from the root checkout. For an SKK issue, `<slug>` starts with `skk-<n>-`:
 
    ```sh
    git worktree add --no-track -b sam/<slug> ../skink-web-wt/<slug> origin/main
