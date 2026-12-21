@@ -21,6 +21,7 @@ Set `NEXT_PUBLIC_SITE_URL` to the site's address for share links and the sitemap
 - `app/globals.css`: colors, type and window shapes, from Carman Nareau's first-run design.
 - `app/coast.webp` and `public/mark.svg`: artwork from the same design. `app/icon.svg` is a copy of the mark.
 - `app/opengraph-image.png`: a 1200×630 capture of the top of the page. Retake it when that changes.
+- `AGENTS.md`, `docs/agent-workflow.md` and `.agents/`: how coding agents work here. `CLAUDE.md` and `.claude/skills` point to them.
 
 ## License
 
