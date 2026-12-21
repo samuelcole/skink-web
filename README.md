@@ -20,9 +20,9 @@ Set `NEXT_PUBLIC_SITE_URL` to the site's address for share links and the sitemap
 - `lib/release.ts`: finds the newest release with a Mac app, checked hourly, with a pinned release as the fallback.
 - `app/globals.css`: colors, type and window shapes, from Carman Nareau's first-run design.
 - `app/coast.webp` and `public/mark.svg`: artwork from the same design. `app/icon.svg` is a copy of the mark.
-- `app/opengraph-image.png`: a 1200×630 capture of the top of the page. Retake it when that changes.
+- `app/opengraph-image.jpg` and `app/apple-icon.png`: the image shared links show and the iPhone home-screen icon. `sh design/render.sh` redraws both from `design/share-image.html` and the mark.
 - `AGENTS.md`, `docs/agent-workflow.md` and `.agents/`: how coding agents work here. `CLAUDE.md`, `.claude/` and `.codex/` point Claude Code and Codex to them.
 
 ## License
 
-The code is under the [Apache License 2.0](LICENSE). The artwork isn't covered by it: `app/coast.webp`, `app/icon.svg`, `app/opengraph-image.png` and `public/mark.svg`.
+The code is under the [Apache License 2.0](LICENSE). The artwork isn't covered by it: `app/apple-icon.png`, `app/coast.webp`, `app/icon.svg`, `app/opengraph-image.jpg` and `public/mark.svg`.
