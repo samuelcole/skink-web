@@ -29,8 +29,8 @@ const LIMITS = [
     detail: "On Linux, you can build it from source.",
   },
   {
-    name: "No automatic updates",
-    detail: "To update, download the new version and replace the app.",
+    name: "Updates are automatic",
+    detail: "Skink checks once a day and installs new versions when you quit.",
   },
   {
     name: "No protected video",
