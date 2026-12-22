@@ -7,7 +7,7 @@ export type Release = { name: string; url: string; megabytes: number };
 const FALLBACK: Release = {
   name: "Skink Gecko 3",
   url: `${REPO_URL}/releases/download/build-3/${ASSET}`,
-  megabytes: 122,
+  megabytes: 123,
 };
 
 type GitHubRelease = {
