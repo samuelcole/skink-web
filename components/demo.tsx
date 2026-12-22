@@ -10,25 +10,34 @@ const STUDIOS = [
   { name: "East Ridge", result: "$170 · 5 spots left" },
 ];
 
-type Stage = "ask" | "checking" | "found" | "approve" | "booked" | "declined";
+type Stage = "ask" | "checking" | "found" | "visit" | "booked";
+type FilledBy = "self" | "skink" | null;
 
 const ADDRESS: Record<Stage, string> = {
   ask: "Skink home",
   checking: "Comparing classes",
   found: "Comparing classes",
-  approve: "coveclay.example / workshops",
+  visit: "coveclay.example / workshops",
   booked: "coveclay.example / workshops",
-  declined: "coveclay.example / workshops",
 };
 
 function Task() {
   const [stage, setStage] = useState<Stage>("ask");
   const [checked, setChecked] = useState(0);
+  const [name, setName] = useState("");
+  const [seats, setSeats] = useState("2");
+  const [filledBy, setFilledBy] = useState<FilledBy>(null);
+  const [asking, setAsking] = useState(false);
+  const [declinedOnce, setDeclinedOnce] = useState(false);
   const pane = useRef<HTMLDivElement>(null);
 
   // The pressed button disappears with its step, so keep focus in the window.
   function go(next: Stage) {
     setStage(next);
+    pane.current?.focus({ preventScroll: true });
+  }
+
+  function focusPane() {
     pane.current?.focus({ preventScroll: true });
   }
 
@@ -46,154 +55,263 @@ function Task() {
 
   function restart() {
     setChecked(0);
+    setName("");
+    setSeats("2");
+    setFilledBy(null);
+    setAsking(false);
+    setDeclinedOnce(false);
     go("ask");
   }
 
+  function fillWithSkink() {
+    setName("Robin");
+    setSeats("2");
+    setFilledBy("skink");
+    setDeclinedOnce(false);
+    focusPane();
+  }
+
+  function editName(value: string) {
+    setName(value);
+    setDeclinedOnce(false);
+    if (!filledBy) setFilledBy("self");
+  }
+
+  function editSeats(value: string) {
+    setSeats(value);
+    setDeclinedOnce(false);
+    if (!filledBy) setFilledBy("self");
+  }
+
+  function reserve() {
+    if (filledBy === "skink") {
+      setAsking(true);
+      focusPane();
+    } else {
+      go("booked");
+    }
+  }
+
+  function answer(yes: boolean) {
+    setAsking(false);
+    if (yes) go("booked");
+    else {
+      setDeclinedOnce(true);
+      focusPane();
+    }
+  }
+
   return (
-    <AppWindow address={ADDRESS[stage]}>
-      <div className="pane" ref={pane} tabIndex={-1} aria-live="polite">
-        {stage === "ask" && (
-          <div className="inner">
-            <h3 className="serif">What’s next?</h3>
-            <div className="compose">
-              <p>
-                Find a beginner pottery class near Fairfax this Saturday for two
-                people, under $150 total.
-              </p>
-              <button
-                type="button"
-                className="main"
-                onClick={() => go("checking")}
-              >
-                Find a class
-              </button>
-            </div>
-          </div>
-        )}
-
-        {(stage === "checking" || stage === "found") && (
-          <div className="inner">
-            <h3 className="serif">
-              {stage === "found"
-                ? "Here’s what I found."
-                : "Checking three studios…"}
-            </h3>
-            <ul className="rules">
-              {STUDIOS.map(({ name, result }, index) => (
-                <li key={name}>
-                  <b>{name}</b>
-                  {index < checked ? (
-                    <span>{result}</span>
-                  ) : (
-                    <span className="spinning" />
-                  )}
-                </li>
-              ))}
-            </ul>
-            {stage === "found" && (
-              <>
+    <>
+      <AppWindow address={ADDRESS[stage]}>
+        <div className="pane" ref={pane} tabIndex={-1} aria-live="polite">
+          {stage === "ask" && (
+            <div className="inner">
+              <h3 className="serif">What’s next?</h3>
+              <div className="compose">
                 <p>
-                  Cove Clay has two seats for $136, including materials. It’s
-                  the lowest price still available.
+                  Find a beginner pottery class near Fairfax this Saturday for
+                  two people, under $150 total.
                 </p>
-                <div className="actions">
-                  <button
-                    type="button"
-                    className="main"
-                    onClick={() => go("approve")}
-                  >
-                    Reserve two seats
-                  </button>
+                <button
+                  type="button"
+                  className="main"
+                  onClick={() => go("checking")}
+                >
+                  Find a class
+                </button>
+              </div>
+            </div>
+          )}
+
+          {(stage === "checking" || stage === "found") && (
+            <div className="inner">
+              <h3 className="serif">
+                {stage === "found"
+                  ? "Here’s what I found."
+                  : "Checking three studios…"}
+              </h3>
+              <ul className="rules">
+                {STUDIOS.map(({ name: studio, result }, index) => (
+                  <li key={studio}>
+                    <b>{studio}</b>
+                    {index < checked ? (
+                      <span>{result}</span>
+                    ) : (
+                      <span className="spinning" />
+                    )}
+                  </li>
+                ))}
+              </ul>
+              {stage === "found" && (
+                <>
+                  <p>
+                    Cove Clay has two seats for $136, including materials. It’s
+                    the lowest price still available.
+                  </p>
+                  <div className="actions">
+                    <button
+                      type="button"
+                      className="main"
+                      onClick={() => go("visit")}
+                    >
+                      View class
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+
+          {stage === "visit" && !asking && (
+            <div className="inner">
+              <div className="site">
+                <span className="siteBadge">
+                  <Mark size={16} />
+                  Skink
+                </span>
+                <h3 className="serif">Intro to the wheel</h3>
+                <p className="small">
+                  Cove Clay · Saturday 10 a.m. · $136 for two, materials
+                  included
+                </p>
+                {declinedOnce ? (
+                  <p className="small" role="status">
+                    Nothing was sent. Finish the form yourself, change it, or
+                    ask Skink again.
+                  </p>
+                ) : (
+                  filledBy === "skink" && (
+                    <p className="small" role="status">
+                      Skink filled this in with sample details. Check it, then
+                      Reserve.
+                    </p>
+                  )
+                )}
+                <form
+                  className="signup"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    reserve();
+                  }}
+                >
+                  <label className="field">
+                    Name
+                    <input
+                      value={name}
+                      onChange={(event) => editName(event.target.value)}
+                      placeholder="Your name"
+                      autoComplete="off"
+                    />
+                  </label>
+                  <label className="field">
+                    Seats
+                    <select
+                      value={seats}
+                      onChange={(event) => editSeats(event.target.value)}
+                    >
+                      <option value="1">1</option>
+                      <option value="2">2</option>
+                    </select>
+                  </label>
+                  <div className="actions">
+                    <button
+                      type="button"
+                      className="alt"
+                      onClick={fillWithSkink}
+                    >
+                      Ask Skink to fill this in
+                    </button>
+                    <button
+                      type="submit"
+                      className="main"
+                      disabled={!name.trim()}
+                    >
+                      Reserve, pay at the studio
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          )}
+
+          {stage === "visit" && asking && (
+            <div className="inner question">
+              <h3>Your agent wants to do this on coveclay.example:</h3>
+              <ul className="rules">
+                <li>
+                  <b>Choose</b>
+                  <span>Intro to the wheel, Saturday 10 a.m.</span>
+                </li>
+                <li>
+                  <b>Enter</b>
+                  <span>
+                    {seats} seat{seats === "1" ? "" : "s"}, under “{name}”
+                  </span>
+                </li>
+                <li>
+                  <b>Press</b>
+                  <span>Reserve, pay at the studio</span>
+                </li>
+              </ul>
+              <p className="small">
+                Cove Clay gets the class, seats and name above. It never gets
+                your $150 limit or what the other studios charge.
+              </p>
+              <p className="small">Sends a form: always asks.</p>
+              <div className="actions">
+                <button
+                  type="button"
+                  className="alt"
+                  onClick={() => answer(false)}
+                >
+                  No
+                </button>
+                <button
+                  type="button"
+                  className="main"
+                  onClick={() => answer(true)}
+                >
+                  Yes
+                </button>
+              </div>
+            </div>
+          )}
+
+          {stage === "booked" && (
+            <div className="inner">
+              <h3 className="serif">Saturday’s planned.</h3>
+              <div className={`receipt${filledBy === "self" ? " single" : ""}`}>
+                <div>
+                  <h4>coveclay.example received</h4>
+                  <p>class = Intro to the wheel</p>
+                  <p>seats = {seats}</p>
+                  <p>name = {name}</p>
                 </div>
-              </>
-            )}
-          </div>
-        )}
-
-        {stage === "approve" && (
-          <div className="inner question">
-            <h3>Your agent wants to do this on coveclay.example:</h3>
-            <ul className="rules">
-              <li>
-                <b>Choose</b>
-                <span>Intro to the wheel, Saturday 10 a.m.</span>
-              </li>
-              <li>
-                <b>Enter</b>
-                <span>2 seats, under “Robin”</span>
-              </li>
-              <li>
-                <b>Press</b>
-                <span>Reserve, pay at the studio</span>
-              </li>
-            </ul>
-            <p className="small">Sends a form: always asks.</p>
-            <div className="actions">
-              <button
-                type="button"
-                className="alt"
-                onClick={() => go("declined")}
-              >
-                No
-              </button>
-              <button
-                type="button"
-                className="main"
-                onClick={() => go("booked")}
-              >
-                Yes
-              </button>
-            </div>
-          </div>
-        )}
-
-        {stage === "booked" && (
-          <div className="inner">
-            <h3 className="serif">Saturday’s planned.</h3>
-            <div className="receipt">
-              <div>
-                <h4>coveclay.example received</h4>
-                <p>class = Intro to the wheel</p>
-                <p>seats = 2</p>
-                <p>name = Robin</p>
+                {filledBy === "skink" && (
+                  <div>
+                    <h4>What stayed with you</h4>
+                    <p>Your request, and its $150 limit</p>
+                    <p>What the other studios charge</p>
+                  </div>
+                )}
               </div>
-              <div>
-                <h4>What stayed with you</h4>
-                <p>Your request, and its $150 limit</p>
-                <p>What the other studios charge</p>
+              <div className="actions">
+                <button type="button" className="alt" onClick={restart}>
+                  Start again
+                </button>
               </div>
             </div>
-            <div className="actions">
-              <button type="button" className="alt" onClick={restart}>
-                Start again
-              </button>
-            </div>
-          </div>
-        )}
-
-        {stage === "declined" && (
-          <div className="inner">
-            <h3 className="serif">Nothing was sent.</h3>
-            <p>
-              The page is still open. Change the plan, or fill in the form
-              yourself.
-            </p>
-            <div className="actions">
-              <button type="button" className="alt" onClick={restart}>
-                Start again
-              </button>
-              <button
-                type="button"
-                className="main"
-                onClick={() => go("approve")}
-              >
-                Ask me again
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
-    </AppWindow>
+          )}
+        </div>
+      </AppWindow>
+      {(stage === "visit" || stage === "booked") && (
+        <p className="small demoNote">
+          In the real app, you’d ask Skink this in chat. The “Ask Skink to fill
+          this in” button here stands in for that conversation.
+        </p>
+      )}
+    </>
   );
 }
 

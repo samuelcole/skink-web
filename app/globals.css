@@ -139,6 +139,20 @@ button {
   background: #eef4ef;
 }
 
+.main:disabled,
+.alt:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.main:disabled:hover {
+  background: var(--green);
+}
+
+.alt:disabled:hover {
+  background: var(--paper);
+}
+
 .frame {
   width: min(1050px, 94%);
   margin: auto;
@@ -328,6 +342,10 @@ nav a:hover {
   margin-top: 32px;
 }
 
+.demoNote {
+  margin-top: 10px;
+}
+
 .bar {
   display: flex;
   align-items: center;
@@ -410,10 +428,70 @@ nav a:hover {
   gap: 12px;
 }
 
+.site {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  padding: 20px 22px 22px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: white;
+}
+
+.siteBadge {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px 4px 7px;
+  border-radius: 20px;
+  background: var(--soft);
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.site h3 {
+  max-width: calc(100% - 80px);
+}
+
+.signup {
+  display: grid;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.field {
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.field input,
+.field select {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid #bccdc3;
+  border-radius: 9px;
+  font: 15px / 1 var(--sans);
+  font-weight: 400;
+  color: var(--ink);
+  background: white;
+}
+
 .receipt {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
+}
+
+.receipt.single {
+  grid-template-columns: 1fr;
 }
 
 .receipt > div {
@@ -688,7 +766,21 @@ footer nav {
     padding: 20px;
   }
 
-  .receipt {
+  .site {
+    padding: 16px 16px 18px;
+  }
+
+  .siteBadge {
+    position: static;
+    margin-bottom: 2px;
+  }
+
+  .site h3 {
+    max-width: none;
+  }
+
+  .receipt,
+  .receipt.single {
     grid-template-columns: 1fr;
   }
 
