@@ -8,7 +8,7 @@ import coast from "./coast.webp";
 const MODELS = [
   {
     name: "On this Mac",
-    needs: "5.1 GB download · 16 GB of memory recommended",
+    needs: "5.1 GB download · Needs 16 GB of memory or more",
     detail: "Your questions and the pages Skink reads stay on your Mac.",
   },
   {
@@ -30,7 +30,8 @@ const LIMITS = [
   },
   {
     name: "Updates are automatic",
-    detail: "Skink checks once a day and installs new versions when you quit.",
+    detail:
+      "Move Skink to your Applications folder. It checks once a day and installs new versions when you quit.",
   },
   {
     name: "No protected video",
