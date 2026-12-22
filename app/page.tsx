@@ -72,10 +72,20 @@ export default async function Home() {
               and fill out forms. You choose what to share and when to take
               over.
             </p>
-            <a className="main" href={release.url}>
-              Download for Mac
-            </a>
-            <small>{facts}</small>
+            <div className="heroActions">
+              <div className="heroAction">
+                <a className="main" href="#try">
+                  Try the demo
+                </a>
+                <small>Nothing to install. No account needed.</small>
+              </div>
+              <div className="heroAction">
+                <a className="alt" href={release.url}>
+                  Download for Mac
+                </a>
+                <small>{facts}</small>
+              </div>
+            </div>
           </div>
           <div className="art">
             <Image
