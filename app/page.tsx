@@ -9,7 +9,7 @@ const MODELS = [
   {
     name: "On this Mac",
     needs: "5.1 GB download · Needs 16 GB of memory or more",
-    detail: "Your questions and the pages Skink reads stay on your Mac.",
+    detail: "Skink’s AI runs on your Mac, not on a server.",
   },
   {
     name: "Otari",
