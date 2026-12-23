@@ -328,6 +328,10 @@ nav a:hover {
   margin-top: 32px;
 }
 
+.demoNote {
+  margin-top: 10px;
+}
+
 .bar {
   display: flex;
   align-items: center;
@@ -410,10 +414,239 @@ nav a:hover {
   gap: 12px;
 }
 
+.visiting {
+  position: relative;
+  grid-template-rows: minmax(0, 1fr) auto;
+  place-items: stretch;
+  padding: 0;
+}
+
+.visiting .question {
+  position: absolute;
+  max-height: calc(100% - 12px);
+  overflow-y: auto;
+  outline: none;
+  top: 50%;
+  right: 24px;
+  display: grid;
+  width: calc(50% - 32px);
+  transform: translateY(-50%);
+}
+
+.askBar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 19px;
+  border-top: 1px solid var(--line);
+  background: #f9faf7;
+}
+
+/* The question covers part of the bar; keep its space, not its cut-off text. */
+.askBar[inert] > * {
+  visibility: hidden;
+}
+
+.askBar p {
+  flex: 1;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.askBar .alt {
+  min-height: 44px;
+  padding: 8px 16px;
+  font-size: 14px;
+}
+
+/* Cove Clay is someone else's site: its colors and type are its own. */
+
+.cove {
+  --iron: #a03f24;
+  --ink: #2c211c;
+  --quiet: #6f5e54;
+  --edge: #94806f;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 0;
+  color: var(--ink);
+  background: #f8f3ea;
+  font-family: Optima, Candara, "Noto Sans", "Segoe UI", sans-serif;
+  font-variant-numeric: lining-nums;
+}
+
+.covePanel {
+  position: relative;
+  overflow: hidden;
+  color: #f6e9da;
+  background: var(--iron);
+}
+
+.coveName {
+  position: absolute;
+  top: 40px;
+  left: 44px;
+  height: 104px;
+  aspect-ratio: 286 / 270;
+}
+
+.covePanel p {
+  color: inherit;
+  position: absolute;
+  bottom: 34px;
+  left: 45px;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.covePot {
+  position: absolute;
+  top: 50%;
+  right: 9%;
+  width: min(206px, 45%);
+  aspect-ratio: 208 / 322;
+  transform: translateY(-50%);
+}
+
+.coveForm {
+  display: grid;
+  align-content: center;
+  padding: 0 56px;
+}
+
+.coveForm h3 {
+  margin-bottom: 14px;
+  font-size: 31px;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.coveForm dl {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  row-gap: 5px;
+  margin-bottom: 20px;
+  line-height: 1.4;
+}
+
+.coveForm dt,
+.coveField {
+  color: var(--quiet);
+}
+
+.coveFields {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.coveField {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 14px;
+}
+
+label.coveField {
+  flex: 1;
+  min-width: 0;
+}
+
+.coveField legend {
+  padding: 0;
+}
+
+.coveField input:not([type="radio"]),
+.coveField span {
+  height: 44px;
+  margin-top: 4px;
+  border: 1px solid var(--edge);
+  border-radius: 2px;
+  color: var(--ink);
+  background: white;
+  font: inherit;
+  font-size: 16px;
+}
+
+.coveField input:not([type="radio"]) {
+  display: block;
+  width: 100%;
+  padding: 0 12px;
+}
+
+.coveField label {
+  position: relative;
+  display: inline-block;
+}
+
+.coveField label:focus-within {
+  z-index: 1;
+}
+
+.coveField label + label {
+  margin-left: -1px;
+}
+
+.coveField input[type="radio"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.coveField span {
+  display: grid;
+  place-items: center;
+  width: 44px;
+}
+
+.coveField input:checked + span {
+  border-color: var(--iron);
+  color: white;
+  background: var(--iron);
+}
+
+@media (forced-colors: active) {
+  .coveField input:checked + span {
+    forced-color-adjust: none;
+    color: HighlightText;
+    background: Highlight;
+  }
+}
+
+.cove input:focus-visible,
+.cove input:focus-visible + span,
+.cove button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.coveForm button {
+  min-height: 48px;
+  padding: 10px 20px;
+  border: 0;
+  border-radius: 2px;
+  color: white;
+  background: var(--iron);
+  font: inherit;
+  cursor: pointer;
+}
+
+.coveForm button:hover {
+  background: #84311a;
+}
+
 .receipt {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
+}
+
+.receipt.single {
+  grid-template-columns: 1fr;
 }
 
 .receipt > div {
@@ -688,7 +921,73 @@ footer nav {
     padding: 20px;
   }
 
-  .receipt {
+  .visiting {
+    padding: 0;
+  }
+
+  .visiting .question {
+    right: 12px;
+    left: 12px;
+    width: auto;
+  }
+
+  .askBar {
+    min-height: 71px;
+    padding: 8px 12px;
+  }
+
+  .askBar p {
+    font-size: 13px;
+    line-height: 1.35;
+  }
+
+  .askBar .alt {
+    padding: 8px 12px;
+  }
+
+  .cove {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .coveName {
+    top: 50%;
+    left: 16px;
+    height: min(76px, 100% - 24px);
+    transform: translateY(-50%);
+  }
+
+  .covePanel p {
+    display: none;
+  }
+
+  .covePot {
+    right: 28px;
+    width: auto;
+    height: calc(100% - 20px);
+  }
+
+  .coveForm {
+    padding: 14px 16px 16px;
+  }
+
+  .coveForm h3 {
+    margin-bottom: 6px;
+    font-size: 24px;
+  }
+
+  .coveForm dl {
+    row-gap: 1px;
+    margin-bottom: 10px;
+    font-size: 15px;
+  }
+
+  .coveFields {
+    margin-bottom: 12px;
+  }
+
+  .receipt,
+  .receipt.single {
     grid-template-columns: 1fr;
   }
 
