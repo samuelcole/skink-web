@@ -33,7 +33,9 @@ pnpm build
 
 ## How it looks
 
-- Keep the look in step with the app's first-run design: ivory windows on a sage gradient, tight Georgia headlines, system sans for everything else.
+[`DESIGN.md`](DESIGN.md) has the colors, type, layout and shapes. When you change one in `app/globals.css`, change it there too.
+
+- The look comes from the app's first-run design: ivory windows on a sage gradient, tight Georgia headlines, system sans for everything else. The app's new window has its own design, which `DESIGN.md` links to. Don't restyle the site to match it unless asked.
 - Only the demo is drawn as an app window with window controls. A picture isn't an app, so don't dress it as one.
 - `public/mark.svg` is the mark. `app/icon.svg` is a copy of it, so change both, then run `sh design/render.sh`. Skink's app draws its icon from the same mark (`branding/icon.svg` in `samuelcole/skink-gecko`), so a change to it belongs in both repos.
 - The share image is `design/share-image.html`, drawn by `sh design/render.sh`. Slack crops it to the middle square, so keep the artwork whole inside that square and any words outside it.
