@@ -423,6 +423,9 @@ nav a:hover {
 
 .visiting .question {
   position: absolute;
+  max-height: calc(100% - 12px);
+  overflow-y: auto;
+  outline: none;
   top: 50%;
   right: 24px;
   display: grid;
@@ -484,6 +487,7 @@ nav a:hover {
   top: 40px;
   left: 44px;
   height: 104px;
+  aspect-ratio: 286 / 270;
 }
 
 .covePanel p {
@@ -500,6 +504,7 @@ nav a:hover {
   top: 50%;
   right: 9%;
   width: min(206px, 45%);
+  aspect-ratio: 208 / 322;
   transform: translateY(-50%);
 }
 
@@ -602,6 +607,14 @@ label.coveField {
   border-color: var(--iron);
   color: white;
   background: var(--iron);
+}
+
+@media (forced-colors: active) {
+  .coveField input:checked + span {
+    forced-color-adjust: none;
+    color: HighlightText;
+    background: Highlight;
+  }
 }
 
 .cove input:focus-visible,

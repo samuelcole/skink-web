@@ -33,6 +33,7 @@ function Task() {
   const [asking, setAsking] = useState(false);
   const [declined, setDeclined] = useState(false);
   const pane = useRef<HTMLDivElement>(null);
+  const question = useRef<HTMLDivElement>(null);
 
   // The pressed button disappears with its step, so keep focus in the window.
   function go(next: Stage) {
@@ -43,6 +44,10 @@ function Task() {
   function focusPane() {
     pane.current?.focus({ preventScroll: true });
   }
+
+  useEffect(() => {
+    if (asking) question.current?.focus({ preventScroll: true });
+  }, [asking]);
 
   useEffect(() => {
     if (stage !== "checking") return;
@@ -73,7 +78,6 @@ function Task() {
 
   function askSkink() {
     setAsking(true);
-    focusPane();
   }
 
   // One answer covers filling in the form and sending it. After a no, Skink
@@ -98,7 +102,7 @@ function Task() {
           className={`pane${stage === "visit" ? " visiting" : ""}`}
           ref={pane}
           tabIndex={-1}
-          aria-live="polite"
+          aria-live={asking ? "off" : "polite"}
         >
           {stage === "ask" && (
             <div className="inner">
@@ -183,9 +187,18 @@ function Task() {
           )}
 
           {stage === "visit" && asking && (
-            <div className="question">
-              <h3>Your agent wants to do this on coveclay.example:</h3>
-              <ul className="rules">
+            <div
+              className="question"
+              ref={question}
+              role="alertdialog"
+              aria-labelledby="askTitle"
+              aria-describedby="askDetail"
+              tabIndex={-1}
+            >
+              <h3 id="askTitle">
+                Your agent wants to do this on coveclay.example:
+              </h3>
+              <ul className="rules" id="askDetail">
                 <li>
                   <b>Type</b>
                   <span>“{proposed.name}” into Name</span>

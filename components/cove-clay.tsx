@@ -117,6 +117,7 @@ export function CoveClay({
                   type="radio"
                   name="seats"
                   value={count}
+                  aria-label={count === "1" ? "1 seat" : "2 seats"}
                   checked={seats === count}
                   onChange={() => onSeats(count)}
                   required
