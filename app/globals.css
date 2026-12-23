@@ -139,20 +139,6 @@ button {
   background: #eef4ef;
 }
 
-.main:disabled,
-.alt:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.main:disabled:hover {
-  background: var(--green);
-}
-
-.alt:disabled:hover {
-  background: var(--paper);
-}
-
 .frame {
   width: min(1050px, 94%);
   margin: auto;
@@ -428,60 +414,216 @@ nav a:hover {
   gap: 12px;
 }
 
-.site {
+.visiting {
   position: relative;
-  display: grid;
-  gap: 8px;
-  width: 100%;
-  padding: 20px 22px 22px;
-  border: 1px solid var(--line);
-  border-radius: 15px;
-  background: white;
+  grid-template-rows: minmax(0, 1fr) auto;
+  place-items: stretch;
+  padding: 0;
 }
 
-.siteBadge {
+.visiting .question {
   position: absolute;
-  top: 16px;
-  right: 18px;
+  top: 50%;
+  right: 24px;
+  display: grid;
+  width: calc(50% - 32px);
+  transform: translateY(-50%);
+}
+
+.askBar {
   display: flex;
   align-items: center;
-  gap: 5px;
-  padding: 4px 10px 4px 7px;
-  border-radius: 20px;
-  background: var(--soft);
-  color: var(--green);
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.site h3 {
-  max-width: calc(100% - 80px);
-}
-
-.signup {
-  display: grid;
   gap: 12px;
-  margin-top: 8px;
+  padding: 8px 19px;
+  border-top: 1px solid var(--line);
+  background: #f9faf7;
 }
 
-.field {
-  display: grid;
-  gap: 5px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--ink);
+/* The question covers part of the bar; keep its space, not its cut-off text. */
+.askBar[inert] > * {
+  visibility: hidden;
 }
 
-.field input,
-.field select {
+.askBar p {
+  flex: 1;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.askBar .alt {
   min-height: 44px;
-  padding: 0 12px;
-  border: 1px solid #bccdc3;
-  border-radius: 9px;
-  font: 15px / 1 var(--sans);
-  font-weight: 400;
-  color: var(--ink);
+  padding: 8px 16px;
+  font-size: 14px;
+}
+
+/* Cove Clay is someone else's site: its colors and type are its own. */
+
+.cove {
+  --plum: #43162f;
+  --berry: #bd2452;
+  --cream: #fff3e0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 0;
+  color: var(--plum);
+  background: var(--cream);
+  font-family: ui-rounded, "Arial Rounded MT Bold", "Trebuchet MS", sans-serif;
+}
+
+.coveArt {
+  position: relative;
+  overflow: hidden;
+}
+
+.coveScene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.coveName {
+  position: absolute;
+  top: 22px;
+  left: 24px;
+  display: grid;
+}
+
+.coveName svg {
+  width: 178px;
+  fill: none;
+  stroke: var(--plum);
+  stroke-width: 15;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.coveName svg + svg {
+  margin-top: -6px;
+}
+
+.coveForm {
+  display: grid;
+  align-content: center;
+  gap: 8px;
+  padding: 20px 40px;
+}
+
+.coveForm h3 {
+  font-size: 31px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+.coveForm p {
+  color: var(--plum);
+  font-size: 16px;
+}
+
+.coveForm .coveAside {
+  color: var(--berry);
+  font-weight: 700;
+}
+
+.coveFields {
+  display: flex;
+  gap: 14px;
+  margin: 10px 0 6px;
+}
+
+.coveField {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+label.coveField {
+  flex: 1;
+  min-width: 0;
+}
+
+.coveField legend {
+  padding: 0;
+}
+
+.coveField input:not([type="radio"]),
+.coveField span {
+  min-height: 46px;
+  margin-top: 4px;
+  border: 2px solid var(--plum);
+  border-radius: 14px 11px 15px 10px;
+  color: var(--plum);
   background: white;
+  font: inherit;
+  font-size: 16px;
+}
+
+.coveField input:not([type="radio"]) {
+  display: block;
+  width: 100%;
+  padding: 0 12px;
+}
+
+.coveField label {
+  position: relative;
+  display: inline-block;
+}
+
+.coveField label + label {
+  margin-left: 6px;
+}
+
+.coveField input[type="radio"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.coveField span {
+  display: grid;
+  place-items: center;
+  width: 46px;
+}
+
+.coveField input:checked + span {
+  color: var(--plum);
+  background: #ffd447;
+}
+
+.cove input:focus-visible,
+.cove input:focus-visible + span,
+.cove button:focus-visible {
+  outline: 3px solid #5b38ad;
+  outline-offset: 2px;
+}
+
+.coveForm button {
+  min-height: 48px;
+  padding: 10px 20px;
+  border: 0;
+  border-radius: 16px 13px 18px 12px;
+  color: white;
+  background: var(--berry);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.coveForm button:hover {
+  background: #9c1a41;
+}
+
+.coveForm button:disabled {
+  color: var(--plum);
+  background: #f3cfc9;
+  cursor: not-allowed;
 }
 
 .receipt {
@@ -766,17 +908,69 @@ footer nav {
     padding: 20px;
   }
 
-  .site {
-    padding: 16px 16px 18px;
+  .visiting {
+    padding: 0;
   }
 
-  .siteBadge {
-    position: static;
-    margin-bottom: 2px;
+  .visiting .question {
+    right: 12px;
+    left: 12px;
+    width: auto;
   }
 
-  .site h3 {
-    max-width: none;
+  .askBar {
+    min-height: 71px;
+    padding: 8px 12px;
+  }
+
+  .askBar p {
+    font-size: 13px;
+    line-height: 1.35;
+  }
+
+  .askBar .alt {
+    padding: 8px 12px;
+  }
+
+  .cove {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .coveName {
+    top: 12px;
+    left: 14px;
+    display: flex;
+    gap: 2px;
+  }
+
+  .coveName svg {
+    width: 74px;
+  }
+
+  .coveName svg + svg {
+    margin-top: 0;
+  }
+
+  .coveForm {
+    gap: 4px;
+    padding: 12px 16px 14px;
+  }
+
+  .coveForm h3 {
+    font-size: 24px;
+  }
+
+  .coveForm p {
+    font-size: 14px;
+  }
+
+  .coveForm .coveAside {
+    display: none;
+  }
+
+  .coveFields {
+    margin: 4px 0 8px;
   }
 
   .receipt,

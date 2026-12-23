@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { CoveClay } from "./cove-clay";
 import { Mark } from "./mark";
 import { AppWindow } from "./window";
 
@@ -11,7 +12,9 @@ const STUDIOS = [
 ];
 
 type Stage = "ask" | "checking" | "found" | "visit" | "booked";
-type FilledBy = "self" | "skink" | null;
+
+// In the app, the person gives Skink the name in chat.
+const SAMPLE = { name: "Robin", seats: "2" };
 
 const ADDRESS: Record<Stage, string> = {
   ask: "Skink home",
@@ -25,10 +28,10 @@ function Task() {
   const [stage, setStage] = useState<Stage>("ask");
   const [checked, setChecked] = useState(0);
   const [name, setName] = useState("");
-  const [seats, setSeats] = useState("2");
-  const [filledBy, setFilledBy] = useState<FilledBy>(null);
+  const [seats, setSeats] = useState("");
+  const [bySkink, setBySkink] = useState(false);
   const [asking, setAsking] = useState(false);
-  const [declinedOnce, setDeclinedOnce] = useState(false);
+  const [declined, setDeclined] = useState(false);
   const pane = useRef<HTMLDivElement>(null);
 
   // The pressed button disappears with its step, so keep focus in the window.
@@ -56,49 +59,34 @@ function Task() {
   function restart() {
     setChecked(0);
     setName("");
-    setSeats("2");
-    setFilledBy(null);
+    setSeats("");
+    setBySkink(false);
     setAsking(false);
-    setDeclinedOnce(false);
+    setDeclined(false);
     go("ask");
   }
 
-  function fillWithSkink() {
-    setName("Robin");
-    setSeats("2");
-    setFilledBy("skink");
-    setDeclinedOnce(false);
+  const proposed = {
+    name: name.trim() || SAMPLE.name,
+    seats: seats || SAMPLE.seats,
+  };
+
+  function askSkink() {
+    setAsking(true);
     focusPane();
   }
 
-  function editName(value: string) {
-    setName(value);
-    setDeclinedOnce(false);
-    if (!filledBy) setFilledBy("self");
-  }
-
-  function editSeats(value: string) {
-    setSeats(value);
-    setDeclinedOnce(false);
-    if (!filledBy) setFilledBy("self");
-  }
-
-  function reserve() {
-    if (filledBy === "skink") {
-      setAsking(true);
-      focusPane();
-    } else {
-      go("booked");
-    }
-  }
-
+  // One answer covers filling in the form and sending it. After a no, Skink
+  // has touched nothing, and the person's own Reserve never brings a question.
   function answer(yes: boolean) {
     setAsking(false);
-    if (yes) go("booked");
-    else {
-      // After a no, the form is the person's: their own Reserve needs no question.
-      setFilledBy("self");
-      setDeclinedOnce(true);
+    if (yes) {
+      setName(proposed.name);
+      setSeats(proposed.seats);
+      setBySkink(true);
+      go("booked");
+    } else {
+      setDeclined(true);
       focusPane();
     }
   }
@@ -106,7 +94,12 @@ function Task() {
   return (
     <>
       <AppWindow address={ADDRESS[stage]}>
-        <div className="pane" ref={pane} tabIndex={-1} aria-live="polite">
+        <div
+          className={`pane${stage === "visit" ? " visiting" : ""}`}
+          ref={pane}
+          tabIndex={-1}
+          aria-live="polite"
+        >
           {stage === "ask" && (
             <div className="inner">
               <h3 className="serif">What’s next?</h3>
@@ -165,100 +158,50 @@ function Task() {
             </div>
           )}
 
-          {stage === "visit" && !asking && (
-            <div className="inner">
-              <div className="site">
-                <span className="siteBadge">
-                  <Mark size={16} />
-                  Skink
-                </span>
-                <h3 className="serif">Intro to the wheel</h3>
-                <p className="small">
-                  Cove Clay · Saturday 10 a.m. · $136 for two, materials
-                  included
+          {stage === "visit" && (
+            <>
+              <CoveClay
+                name={name}
+                seats={seats}
+                inert={asking}
+                onName={setName}
+                onSeats={setSeats}
+                onReserve={() => go("booked")}
+              />
+              <div className="askBar" inert={asking}>
+                <Mark size={22} />
+                <p>
+                  {declined
+                    ? "Nothing was filled in or sent. The form is yours."
+                    : "Fill in the form yourself, or ask Skink."}
                 </p>
-                {declinedOnce ? (
-                  <p className="small" role="status">
-                    Nothing was sent. Finish the form yourself, change it, or
-                    ask Skink again.
-                  </p>
-                ) : (
-                  filledBy === "skink" && (
-                    <p className="small" role="status">
-                      Skink filled this in with sample details. Check it, then
-                      Reserve.
-                    </p>
-                  )
-                )}
-                <form
-                  className="signup"
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    reserve();
-                  }}
-                >
-                  <label className="field">
-                    Name
-                    <input
-                      value={name}
-                      onChange={(event) => editName(event.target.value)}
-                      placeholder="Your name"
-                      autoComplete="off"
-                    />
-                  </label>
-                  <label className="field">
-                    Seats
-                    <select
-                      value={seats}
-                      onChange={(event) => editSeats(event.target.value)}
-                    >
-                      <option value="1">1</option>
-                      <option value="2">2</option>
-                    </select>
-                  </label>
-                  <div className="actions">
-                    <button
-                      type="button"
-                      className="alt"
-                      onClick={fillWithSkink}
-                    >
-                      Ask Skink to fill this in
-                    </button>
-                    <button
-                      type="submit"
-                      className="main"
-                      disabled={!name.trim()}
-                    >
-                      Reserve, pay at the studio
-                    </button>
-                  </div>
-                </form>
+                <button type="button" className="alt" onClick={askSkink}>
+                  Ask Skink to book it
+                </button>
               </div>
-            </div>
+            </>
           )}
 
           {stage === "visit" && asking && (
-            <div className="inner question">
+            <div className="question">
               <h3>Your agent wants to do this on coveclay.example:</h3>
               <ul className="rules">
                 <li>
-                  <b>Choose</b>
-                  <span>Intro to the wheel, Saturday 10 a.m.</span>
+                  <b>Type</b>
+                  <span>“{proposed.name}” into Name</span>
                 </li>
                 <li>
-                  <b>Enter</b>
-                  <span>
-                    {seats} seat{seats === "1" ? "" : "s"}, under “{name}”
-                  </span>
+                  <b>Click</b>
+                  <span>{proposed.seats}, under Seats</span>
                 </li>
                 <li>
-                  <b>Press</b>
+                  <b>Click</b>
                   <span>Reserve, pay at the studio</span>
                 </li>
               </ul>
               <p className="small">
-                Cove Clay gets the class, seats and name above. It never gets
-                your $150 limit or what the other studios charge.
+                Cove Clay gets the class, seats and name. It never gets your
+                $150 limit or what the other studios charge.
               </p>
               <p className="small">Sends a form: always asks.</p>
               <div className="actions">
@@ -283,14 +226,14 @@ function Task() {
           {stage === "booked" && (
             <div className="inner">
               <h3 className="serif">Saturday’s planned.</h3>
-              <div className={`receipt${filledBy === "self" ? " single" : ""}`}>
+              <div className={`receipt${bySkink ? "" : " single"}`}>
                 <div>
                   <h4>coveclay.example received</h4>
                   <p>class = Intro to the wheel</p>
                   <p>seats = {seats}</p>
                   <p>name = {name}</p>
                 </div>
-                {filledBy === "skink" && (
+                {bySkink && (
                   <div>
                     <h4>What stayed with you</h4>
                     <p>Your request, and its $150 limit</p>
@@ -309,8 +252,9 @@ function Task() {
       </AppWindow>
       {(stage === "visit" || stage === "booked") && (
         <p className="small demoNote">
-          In the real app, you’d ask Skink this in chat. The “Ask Skink to fill
-          this in” button here stands in for that conversation.
+          In the real app, you’d ask Skink in chat and tell it the name to use.
+          The “Ask Skink to book it” button stands in for that, with a sample
+          name.
         </p>
       )}
     </>
