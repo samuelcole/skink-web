@@ -96,6 +96,8 @@ function Task() {
     setAsking(false);
     if (yes) go("booked");
     else {
+      // After a no, the form is the person's: their own Reserve needs no question.
+      setFilledBy("self");
       setDeclinedOnce(true);
       focusPane();
     }
