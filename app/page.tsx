@@ -25,7 +25,7 @@ const MODELS = [
 
 const LIMITS = [
   {
-    name: "Macs with Apple silicon only",
+    name: "Macs with Apple silicon, on macOS 14 or later",
     detail: "On Linux, you can build it from source.",
   },
   {
@@ -46,7 +46,7 @@ const LIMITS = [
 
 export default async function Home() {
   const release = await getRelease();
-  const facts = `Apple silicon · ${release.megabytes} MB ZIP · Pre-release`;
+  const facts = `Apple silicon · macOS 14 or later · ${release.megabytes} MB ZIP · Pre‑release`;
 
   return (
     <div className="frame">
@@ -116,7 +116,7 @@ export default async function Home() {
             <h2>Choose how to run AI.</h2>
             <p>
               You decide where your requests are processed, and you can switch
-              during a chat. Memory is off until you turn it on.
+              during a chat. Memory works when the AI runs on your Mac.
             </p>
           </div>
           <ul className="choices">

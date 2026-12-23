@@ -5,8 +5,8 @@ export type Release = { name: string; url: string; megabytes: number };
 
 // Used when GitHub can't be reached, so the download button always works.
 const FALLBACK: Release = {
-  name: "Skink Gecko 3",
-  url: `${REPO_URL}/releases/download/build-3/${ASSET}`,
+  name: "Skink Gecko 4",
+  url: `${REPO_URL}/releases/download/build-4/${ASSET}`,
   megabytes: 123,
 };
 
