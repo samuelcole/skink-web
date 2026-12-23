@@ -20,6 +20,7 @@ Vercel builds a preview for each pull request, and merging to `main` puts the ch
 - `components/demo.tsx`: the sample task and shared link. All data is made up and nothing is requested.
 - `components/levels.tsx`: the "You set the limit" slider. Its names and behavior match the app's acting levels.
 - `lib/release.ts`: finds the newest release with a Mac app, checked hourly, with a pinned release as the fallback.
+- `DESIGN.md`: how the site looks, and why it differs from the app.
 - `app/globals.css`: colors, type and window shapes, from Carman Nareau's first-run design.
 - `app/coast.webp` and `public/mark.svg`: artwork from the same design. `app/icon.svg` is a copy of the mark.
 - `app/opengraph-image.jpg` and `app/apple-icon.png`: the image shared links show and the iPhone home-screen icon. `sh design/render.sh` redraws both from `design/share-image.html` and the mark.
