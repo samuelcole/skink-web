@@ -262,29 +262,11 @@ nav a:hover {
   line-height: 1.57;
 }
 
-.heroActions {
-  display: flex;
-  gap: 14px;
-  width: 100%;
-  margin: 29px 0 13px;
-}
-
-.heroAction {
-  display: grid;
-  flex: 1;
-  gap: 8px;
-  justify-items: center;
-}
-
-.heroAction .main,
-.heroAction .alt {
+.hero .main {
   width: 100%;
   min-height: 50px;
+  margin: 29px 0 13px;
   font-size: 16px;
-}
-
-.heroAction small {
-  text-align: center;
 }
 
 .art {
@@ -756,8 +738,7 @@ footer nav {
     font-size: 17px;
   }
 
-  .heroActions {
-    flex-direction: column;
+  .hero .main {
     margin-top: 22px;
   }
 
