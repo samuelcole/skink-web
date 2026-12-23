@@ -55,3 +55,5 @@ pnpm build
 - `.env.local` holds a Vercel token. Never print it, and list only the names of its variables.
 - `lib/release.ts` falls back to a pinned release when GitHub can't be reached. After an app release, check that the pinned one still downloads.
 - `.vercel/` and `.env.local` exist only in the root checkout, not in worktrees. Run `vercel` commands from the root checkout.
+- `app/globals.css` sets a color on every `p`, so text on a colored panel needs its own. The studio's page in the demo once had dark green words on red, and the layout checks still passed: look at the pictures too.
+- Chrome's window won't go narrower than 500px. For 390px, use its device emulation (`Emulation.setDeviceMetricsOverride`), headless.

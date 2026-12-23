@@ -93,6 +93,7 @@ Sheets have 20px corners (15px on a narrow screen) and a wide, soft shadow. Card
 
 - **The main button** is filled green. The other kind is ivory with a thin line.
 - **The demo** is the only thing drawn as an app window, with window controls. It's a labeled sample with made-up data, not a picture of the app's new design.
+- **The studio in the demo**, Cove Clay, is someone else's site, so it has its own colors and type, set on `.cove` in `app/globals.css`. It's an iron-red panel, a pot in half-section and the plain facts of a class. It should pass for the site of a real studio that takes its work seriously. Smiling pots with bubbly lettering were tried and were too cheesy, and a photo looked like a stock photo.
 - **Keyboard focus** is a 3px green outline, 2px outside the control.
 - **Motion** is small: buttons give a little when pressed, and links to a section scroll smoothly. With Reduce Motion on, nothing animates.
 
