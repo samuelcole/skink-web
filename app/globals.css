@@ -459,77 +459,80 @@ nav a:hover {
 /* Cove Clay is someone else's site: its colors and type are its own. */
 
 .cove {
-  --plum: #43162f;
-  --berry: #bd2452;
-  --cream: #fff3e0;
+  --iron: #a03f24;
+  --ink: #2c211c;
+  --quiet: #6f5e54;
+  --edge: #94806f;
   display: grid;
   grid-template-columns: 1fr 1fr;
   min-height: 0;
-  color: var(--plum);
-  background: var(--cream);
-  font-family: ui-rounded, "Arial Rounded MT Bold", "Trebuchet MS", sans-serif;
+  color: var(--ink);
+  background: #f8f3ea;
+  font-family: Optima, Candara, "Noto Sans", "Segoe UI", sans-serif;
+  font-variant-numeric: lining-nums;
 }
 
-.coveArt {
+.covePanel {
   position: relative;
   overflow: hidden;
-}
-
-.coveScene {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  color: #f6e9da;
+  background: var(--iron);
 }
 
 .coveName {
   position: absolute;
-  top: 22px;
-  left: 24px;
-  display: grid;
+  top: 40px;
+  left: 44px;
+  height: 104px;
 }
 
-.coveName svg {
-  width: 178px;
-  fill: none;
-  stroke: var(--plum);
-  stroke-width: 15;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.covePanel p {
+  color: inherit;
+  position: absolute;
+  bottom: 34px;
+  left: 45px;
+  font-size: 15px;
+  line-height: 1.45;
 }
 
-.coveName svg + svg {
-  margin-top: -6px;
+.covePot {
+  position: absolute;
+  top: 50%;
+  right: 9%;
+  width: min(206px, 45%);
+  transform: translateY(-50%);
 }
 
 .coveForm {
   display: grid;
   align-content: center;
-  gap: 8px;
-  padding: 20px 40px;
+  padding: 0 56px;
 }
 
 .coveForm h3 {
+  margin-bottom: 14px;
   font-size: 31px;
-  font-weight: 800;
+  font-weight: 400;
   line-height: 1.1;
-  letter-spacing: -0.01em;
 }
 
-.coveForm p {
-  color: var(--plum);
-  font-size: 16px;
+.coveForm dl {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  row-gap: 5px;
+  margin-bottom: 20px;
+  line-height: 1.4;
 }
 
-.coveForm .coveAside {
-  color: var(--berry);
-  font-weight: 700;
+.coveForm dt,
+.coveField {
+  color: var(--quiet);
 }
 
 .coveFields {
   display: flex;
-  gap: 14px;
-  margin: 10px 0 6px;
+  gap: 16px;
+  margin-bottom: 16px;
 }
 
 .coveField {
@@ -537,7 +540,6 @@ nav a:hover {
   padding: 0;
   border: 0;
   font-size: 14px;
-  font-weight: 700;
 }
 
 label.coveField {
@@ -551,11 +553,11 @@ label.coveField {
 
 .coveField input:not([type="radio"]),
 .coveField span {
-  min-height: 46px;
+  height: 44px;
   margin-top: 4px;
-  border: 2px solid var(--plum);
-  border-radius: 14px 11px 15px 10px;
-  color: var(--plum);
+  border: 1px solid var(--edge);
+  border-radius: 2px;
+  color: var(--ink);
   background: white;
   font: inherit;
   font-size: 16px;
@@ -572,8 +574,12 @@ label.coveField {
   display: inline-block;
 }
 
+.coveField label:focus-within {
+  z-index: 1;
+}
+
 .coveField label + label {
-  margin-left: 6px;
+  margin-left: -1px;
 }
 
 .coveField input[type="radio"] {
@@ -589,18 +595,19 @@ label.coveField {
 .coveField span {
   display: grid;
   place-items: center;
-  width: 46px;
+  width: 44px;
 }
 
 .coveField input:checked + span {
-  color: var(--plum);
-  background: #ffd447;
+  border-color: var(--iron);
+  color: white;
+  background: var(--iron);
 }
 
 .cove input:focus-visible,
 .cove input:focus-visible + span,
 .cove button:focus-visible {
-  outline: 3px solid #5b38ad;
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
 
@@ -608,22 +615,15 @@ label.coveField {
   min-height: 48px;
   padding: 10px 20px;
   border: 0;
-  border-radius: 16px 13px 18px 12px;
+  border-radius: 2px;
   color: white;
-  background: var(--berry);
+  background: var(--iron);
   font: inherit;
-  font-weight: 800;
   cursor: pointer;
 }
 
 .coveForm button:hover {
-  background: #9c1a41;
-}
-
-.coveForm button:disabled {
-  color: var(--plum);
-  background: #f3cfc9;
-  cursor: not-allowed;
+  background: #84311a;
 }
 
 .receipt {
@@ -938,39 +938,39 @@ footer nav {
   }
 
   .coveName {
-    top: 12px;
-    left: 14px;
-    display: flex;
-    gap: 2px;
+    top: 50%;
+    left: 16px;
+    height: min(76px, 100% - 24px);
+    transform: translateY(-50%);
   }
 
-  .coveName svg {
-    width: 74px;
-  }
-
-  .coveName svg + svg {
-    margin-top: 0;
-  }
-
-  .coveForm {
-    gap: 4px;
-    padding: 12px 16px 14px;
-  }
-
-  .coveForm h3 {
-    font-size: 24px;
-  }
-
-  .coveForm p {
-    font-size: 14px;
-  }
-
-  .coveForm .coveAside {
+  .covePanel p {
     display: none;
   }
 
+  .covePot {
+    right: 28px;
+    width: auto;
+    height: calc(100% - 20px);
+  }
+
+  .coveForm {
+    padding: 14px 16px 16px;
+  }
+
+  .coveForm h3 {
+    margin-bottom: 6px;
+    font-size: 24px;
+  }
+
+  .coveForm dl {
+    row-gap: 1px;
+    margin-bottom: 10px;
+    font-size: 15px;
+  }
+
   .coveFields {
-    margin: 4px 0 8px;
+    margin-bottom: 12px;
   }
 
   .receipt,

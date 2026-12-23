@@ -18,6 +18,7 @@ Vercel builds a preview for each pull request, and merging to `main` puts the ch
 
 - `app/page.tsx`: the page and most of its copy.
 - `components/demo.tsx`: the sample task and shared link. All data is made up and nothing is requested.
+- `components/cove-clay.tsx`: the made-up studio's page in the sample task. Claude, the AI that wrote the page, drew the studio's name and the pot for this site. No font or outside picture was used.
 - `components/levels.tsx`: the "You set the limit" slider. Its names and behavior match the app's acting levels.
 - `lib/release.ts`: finds the newest release with a Mac app, checked hourly, with a pinned release as the fallback.
 - `app/globals.css`: colors, type and window shapes, from Carman Nareau's first-run design.
