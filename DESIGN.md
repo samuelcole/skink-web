@@ -87,7 +87,7 @@ One centered column, at most 1050px wide. Sections are far apart, 72 to 120px. M
 
 ## Shapes
 
-Sheets have 20px corners (15px on a narrow screen) and a wide, soft shadow. Cards inside them have 15px corners and a thin line. Main buttons have 11px, and small ones 9px.
+Sheets have 20px corners (15px on a narrow screen) and a wide, soft shadow. Cards inside them have 15px corners and a thin line; the demo's question has 19px. Main buttons have 11px, and small ones 9px.
 
 ## Components
 
