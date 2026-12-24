@@ -98,8 +98,7 @@ button {
   outline-offset: 2px;
 }
 
-.main:not(main),
-.alt {
+.main:not(main) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -115,8 +114,7 @@ button {
     transform 0.16s;
 }
 
-.main:active,
-.alt:active {
+.main:active {
   transform: scale(0.985);
 }
 
@@ -128,15 +126,6 @@ button {
 
 .main:hover {
   background: var(--green-dark);
-}
-
-.alt {
-  background: var(--paper);
-  border: 1px solid #bccdc3;
-}
-
-.alt:hover {
-  background: #eef4ef;
 }
 
 .frame {
@@ -439,7 +428,7 @@ nav a:hover {
   font-weight: 600;
 }
 
-.rules li > span:last-child:not(.spinning) {
+.rules li > span:last-child {
   text-align: right;
 }
 
@@ -691,6 +680,7 @@ nav a:hover {
 
 .page {
   position: relative;
+  container: page / inline-size;
   grid-area: 2 / 2;
   border-radius: 10px 10px 0 0;
   background: #f8f3ea;
@@ -758,14 +748,8 @@ nav a:hover {
   display: none;
 }
 
-.wants + .reply,
-.talk > .plain + .reply {
+.wants + .reply {
   margin-top: 0;
-}
-
-.talk > .plain {
-  margin-top: auto;
-  background: var(--pressed);
 }
 
 .finish {
@@ -1282,6 +1266,51 @@ footer {
 footer nav {
   flex-wrap: wrap;
   margin: 0 -12px;
+}
+
+/* The studio's site when its page is narrow in a wider window; the phone's
+ * copy is below. */
+@container page (max-width: 500px) {
+  .cove {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .coveName {
+    top: 50%;
+    left: 16px;
+    height: min(76px, 100% - 24px);
+    transform: translateY(-50%);
+  }
+
+  .covePanel p {
+    display: none;
+  }
+
+  .covePot {
+    right: 28px;
+    width: auto;
+    height: calc(100% - 20px);
+  }
+
+  .coveForm {
+    padding: 14px 16px 16px;
+  }
+
+  .coveForm h3 {
+    margin-bottom: 6px;
+    font-size: 24px;
+  }
+
+  .coveForm dl {
+    row-gap: 1px;
+    margin-bottom: 10px;
+    font-size: 15px;
+  }
+
+  .coveFields {
+    margin-bottom: 12px;
+  }
 }
 
 @media (max-width: 760px) {

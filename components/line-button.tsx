@@ -22,9 +22,9 @@ export function LineButton({
     if (!button) return;
     const watch = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) putLine(place);
+        if (entry.intersectionRatio > 0.95) putLine(place);
       },
-      { threshold: 1 },
+      { threshold: 0.96 },
     );
     watch.observe(button);
     return () => watch.disconnect();

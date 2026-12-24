@@ -118,18 +118,20 @@ export function Demo({ download }: { download: string }) {
     return () => clearTimeout(timer);
   }, [pasta]);
 
-  // Once a task is open, Skink's line is here whenever the sample is in view.
+  // Once a task has been opened, Skink’s line is here whenever the sample is in
+  // view.
+  const started = open !== null || pottery !== "new";
   useEffect(() => {
-    if (!open || !pane.current) return;
+    if (!started || !pane.current) return;
     const watch = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) putLine("sample");
+        if (entry.intersectionRatio >= 0.6) putLine("sample");
       },
       { threshold: 0.6 },
     );
     watch.observe(pane.current);
     return () => watch.disconnect();
-  }, [open]);
+  }, [started]);
 
   function restart() {
     setStages(START);
@@ -272,7 +274,11 @@ export function Demo({ download }: { download: string }) {
                 </button>
               </div>
             ) : (
-              <a className="nextBox last" href={download}>
+              <a
+                className="nextBox last"
+                href={download}
+                aria-label="What’s next? Download Skink for Mac"
+              >
                 <span className="ask">What’s next?</span>
                 <span>Download Skink for Mac</span>
                 <span className="main lined here">
@@ -302,7 +308,10 @@ export function Demo({ download }: { download: string }) {
               key={open}
               onClickCapture={take}
               onKeyDownCapture={(event) => {
-                if (event.key !== "Tab" && event.key !== "Shift") take();
+                // Typing takes it; moving round or a shortcut doesn't.
+                const types =
+                  event.key.length === 1 || event.key === "Backspace";
+                if (types && !event.metaKey && !event.ctrlKey) take();
               }}
             >
               {pages[open]}
@@ -320,7 +329,14 @@ export function Demo({ download }: { download: string }) {
               )}
               <div className="said" aria-live="polite">
                 <Said id={open} stage={stage} />
-                {has && <span className="heard">Skink has the page</span>}
+                {works(stage) && (
+                  <span className="heard">Skink has the page</span>
+                )}
+                {stage === "answer" && (
+                  <span className="heard">
+                    {TASKS[open].name}: needs your answer
+                  </span>
+                )}
                 {mine && <span className="heard">You have the page</span>}
               </div>
               {open === "pottery" && stage === "answer" && (
