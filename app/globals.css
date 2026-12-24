@@ -336,7 +336,7 @@ nav a:hover {
 }
 
 /* At the bottom it curls up again, beside the words. */
-.bottom {
+.main.bottom {
   padding-right: 52px;
 }
 
