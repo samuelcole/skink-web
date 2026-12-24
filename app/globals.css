@@ -501,12 +501,16 @@ nav a:hover {
   background: var(--button);
 }
 
-.skink .go:hover {
-  background: #143a2d;
+@media (hover: hover) {
+  .skink .go:hover {
+    background: #143a2d;
+  }
 }
 
-.skink .plain:hover {
-  background: var(--pressed);
+@media (hover: hover) {
+  .skink .plain:hover {
+    background: var(--pressed);
+  }
 }
 
 /* Nothing open */
@@ -545,12 +549,22 @@ nav a:hover {
 
 /* Tasks */
 
-.tasks li {
+.tasks button {
   position: relative;
+  display: block;
+  width: 100%;
   padding: 8px 10px 8px 34px;
+  border-radius: 7px;
+  text-align: left;
 }
 
-.tasks li::before {
+@media (hover: hover) {
+  .tasks button:hover {
+    background: #d8ddd48c;
+  }
+}
+
+.tasks button::before {
   content: "";
   position: absolute;
   top: 10px;
@@ -563,11 +577,14 @@ nav a:hover {
 
 .tasks .new {
   margin: 0 10px 8px 0;
+}
+
+.tasks .new button {
   border-radius: 8px;
   background: var(--pressed);
 }
 
-.tasks .new::before {
+.tasks .new button::before {
   content: "+";
   top: 1px;
   border: 0;
@@ -579,7 +596,7 @@ nav a:hover {
   color: var(--ghost);
 }
 
-.tasks .idea::before {
+.tasks .idea button::before {
   opacity: 0.45;
 }
 
@@ -609,15 +626,19 @@ nav a:hover {
 }
 
 /* The open task runs on under the edge of its page. */
-.tasks .current {
-  margin: 6px -14px 6px 0;
-  padding-right: 22px;
+.tasks [aria-current] {
+  width: calc(100% + 14px);
+  padding-right: 24px;
   border-radius: 7px 0 0 7px;
-  background: var(--pressed);
   text-shadow: 0 0 0.6px currentColor;
 }
 
-.tasks .current span {
+.tasks [aria-current],
+.tasks [aria-current]:hover {
+  background: var(--pressed);
+}
+
+.tasks [aria-current] span {
   text-shadow: none;
 }
 
@@ -661,7 +682,7 @@ nav a:hover {
   padding: 0 14px 16px 20px;
 }
 
-.talk > div:first-child {
+.said {
   display: grid;
   gap: 8px;
 }
@@ -704,13 +725,18 @@ nav a:hover {
   background: #f1f4ee;
 }
 
+.back {
+  display: none;
+}
+
 .wants + .reply,
 .talk > .plain + .reply {
   margin-top: 0;
 }
 
 .talk > .plain {
-  margin: auto 0 0 -15px;
+  margin-top: auto;
+  background: var(--pressed);
 }
 
 .reply .spiral {
@@ -719,6 +745,140 @@ nav a:hover {
   width: 18px;
   height: 18px;
   color: var(--quiet);
+}
+
+.asking {
+  display: grid;
+  gap: 8px;
+  height: auto;
+  padding: 10px 10px 10px 12px;
+  background: #fdfefb;
+}
+
+.asking p {
+  font: 15px / 1.4 var(--serif);
+}
+
+.asking .go {
+  position: relative;
+  justify-self: end;
+  padding-right: 40px;
+}
+
+.asking .spiral {
+  right: 13px;
+  bottom: 8px;
+  color: inherit;
+}
+
+.nextBox.empty p {
+  min-height: 60px;
+  color: var(--quiet);
+}
+
+/* The other pages: made-up sites, each with its own look */
+
+.site {
+  padding: 0 44px 32px;
+  overflow: hidden;
+  font: 17px / 1.55 var(--serif);
+}
+
+.site .masthead {
+  margin: 0 -44px 40px;
+  padding: 20px 44px;
+  font-size: 21px;
+}
+
+.site h3 {
+  margin-bottom: 18px;
+  font-size: 32px;
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+.site mark {
+  color: inherit;
+  background: #f5e7ac;
+}
+
+.library {
+  color: #1f2a37;
+  background: #fffdf8;
+}
+
+.library .masthead {
+  color: #fffdf8;
+  background: #2b4a6f;
+}
+
+.library dl {
+  display: grid;
+  grid-template-columns: 170px 1fr;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.seeds {
+  color: #2f3a1f;
+  background: #fbfaf0;
+  font-family: "Gill Sans", "Trebuchet MS", sans-serif;
+}
+
+.seeds .masthead {
+  border-bottom: 3px double #6d7f3c;
+  color: #53652a;
+  text-align: center;
+}
+
+.seeds li {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  padding: 11px 0;
+  border-bottom: 1px solid #d9dcc3;
+}
+
+.seeds li > :last-child {
+  justify-self: start;
+}
+
+.seeds ul + p {
+  margin-top: 20px;
+}
+
+.pasta {
+  color: #33241b;
+  background: #fff;
+}
+
+.pasta .masthead {
+  color: #33241b;
+  background: #f2c14e;
+  font-weight: 700;
+}
+
+.pasta h3 {
+  margin-bottom: 8px;
+  font-size: 36px;
+}
+
+.pasta ol {
+  display: grid;
+  gap: 12px;
+  margin: 24px 0 0;
+  padding-left: 22px;
+}
+
+.walden {
+  display: grid;
+  align-content: center;
+  color: #514735;
+  background: #fbf7ee;
+}
+
+.walden p {
+  font-size: 22px;
+  line-height: 1.62;
 }
 
 .coveThanks {
@@ -1069,7 +1229,7 @@ footer nav {
 
   /* One thing at a time, as in the app: the page, and Skink under it. */
   .skink {
-    height: 680px;
+    height: 708px;
   }
 
   .skink .traffic {
@@ -1081,7 +1241,7 @@ footer nav {
   }
 
   .open {
-    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+    grid-template: minmax(0, 1fr) 320px / minmax(0, 1fr);
     gap: 0;
     padding: 0;
   }
@@ -1109,12 +1269,58 @@ footer nav {
     padding: 10px 16px 16px;
   }
 
+  .skink .back {
+    display: block;
+    min-height: 44px;
+    margin: -8px 0 -14px;
+    font-weight: 600;
+  }
+
+  .tasks button {
+    min-height: 44px;
+    padding-block: 11px;
+  }
+
+  .tasks button::before {
+    top: 15px;
+  }
+
+  .reply.asking {
+    display: grid;
+  }
+
+  .site {
+    padding: 0 20px 20px;
+    font-size: 16px;
+  }
+
+  .site .masthead {
+    margin: 0 -20px 24px;
+    padding: 14px 20px;
+  }
+
+  .site h3 {
+    font-size: 27px;
+  }
+
+  .library dl {
+    grid-template-columns: 140px 1fr;
+  }
+
+  .seeds li {
+    grid-template-columns: 90px 1fr;
+  }
+
+  .walden p {
+    font-size: 20px;
+  }
+
   .coveThanks h3 {
     font-size: 27px;
   }
 
-  .talk > .plain {
-    margin: 0 0 0 -15px;
+  .site {
+    overflow-y: auto;
   }
 
   .skink .go,

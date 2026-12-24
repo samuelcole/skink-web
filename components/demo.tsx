@@ -1,62 +1,124 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { putLine } from "@/lib/line-place";
 import { CoveClay } from "./cove-clay";
 import { Border, Spiral } from "./line";
+import { Library, Pasta, Seeds, Walden } from "./pages";
 
-// The app's window (skink-gecko's DESIGN.md), with made-up tasks and a made-up
-// studio. The words are the app's own.
+// The app's window (skink-gecko's DESIGN.md), with made-up tasks and sites.
+// Tasks are tabs: each one keeps its page and its conversation.
 
-const TASK = "Book Saturday’s pottery class at Cove Clay for two, as Robin";
-const SITE = "coveclay.example";
-const ASKED = { name: "Robin", seats: "2" };
+type Id = "pottery" | "library" | "seeds" | "walden" | "pasta";
 
-/** ask: nothing open yet. look: Skink reads the page. answer: it waits for a
- * yes. act: it fills in the form. booked: the studio has it. yours: a no. */
-type Stage = "ask" | "look" | "answer" | "act" | "booked" | "yours";
+/** new: not started. look: Skink has the page. answer: it waits for a yes.
+ * act: it fills in the form. yours: the person said no. done: answered. */
+type Stage = "new" | "look" | "answer" | "act" | "yours" | "done";
 
-const OTHERS = ["Which seeds can I sow in January?", "Night trains to Lisbon"];
-const IDEAS = [
-  "Find a simple weeknight pasta recipe",
-  "Look up a weekend hike",
-];
-
-const STATUS: Partial<Record<Stage, string>> = {
-  look: `Reading ${SITE}`,
-  answer: "Needs your answer",
-  act: "Filling in the form",
+const TASKS: Record<Id, { name: string; site: string; path: string }> = {
+  pottery: {
+    name: "Book Saturday’s pottery class at Cove Clay for two",
+    site: "coveclay.example",
+    path: "/workshops",
+  },
+  library: {
+    name: "When does Fellside Library close on Saturday?",
+    site: "fellside.example",
+    path: "/hours",
+  },
+  seeds: {
+    name: "Which seeds can I sow in January?",
+    site: "hollinseeds.example",
+    path: "/calendar",
+  },
+  walden: {
+    name: "Walden, chapter 3",
+    site: "walden.example",
+    path: "/reading",
+  },
+  pasta: {
+    name: "Find a simple weeknight pasta recipe",
+    site: "marrow.example",
+    path: "/lemon-chickpea",
+  },
 };
 
+const RELICS = "What does he mean by “relics”?";
+const ASKED = { name: "Robin", seats: "2" };
+
+const START: Record<Id, Stage> = {
+  pottery: "new",
+  library: "done",
+  seeds: "done",
+  walden: "new",
+  pasta: "new",
+};
+
+const works = (stage: Stage) => stage === "look" || stage === "act";
+
+function status(id: Id, stage: Stage): string | null {
+  if (stage === "answer") return "Needs your answer";
+  if (stage === "act") return "Filling in the form";
+  return stage === "look" ? `Reading ${TASKS[id].site}` : null;
+}
+
 export function Demo() {
-  const [stage, setStage] = useState<Stage>("ask");
+  const [open, setOpen] = useState<Id | null>(null);
+  const [stages, setStages] = useState(START);
   const [name, setName] = useState("");
   const [seats, setSeats] = useState("");
   const pane = useRef<HTMLDivElement>(null);
 
-  // The pressed button disappears with its step, so keep focus in the window.
-  function go(next: Stage) {
-    setStage(next);
+  // The pressed button can disappear with its step, so keep focus in the window.
+  function show(id: Id | null) {
+    setOpen(id);
     pane.current?.focus({ preventScroll: true });
   }
 
+  function go(id: Id, stage: Stage) {
+    setStages((all) => ({ ...all, [id]: stage }));
+    show(id);
+  }
+
+  // Skink goes on with a task whichever one is open.
+  const { pottery, walden, pasta } = stages;
   useEffect(() => {
-    if (stage === "look") {
-      const timer = setTimeout(() => setStage("answer"), 3200);
+    const next = (stage: Stage) =>
+      setStages((all) => ({ ...all, pottery: stage }));
+    if (pottery === "look") {
+      const timer = setTimeout(() => next("answer"), 3200);
       return () => clearTimeout(timer);
     }
-    if (stage !== "act") return;
+    if (pottery !== "act") return;
     const timers = [
       setTimeout(() => setName(ASKED.name), 700),
       setTimeout(() => setSeats(ASKED.seats), 1500),
-      setTimeout(() => setStage("booked"), 2600),
+      setTimeout(() => next("done"), 2600),
     ];
     return () => timers.forEach(clearTimeout);
-  }, [stage]);
+  }, [pottery]);
 
-  // Once Skink has started here, its line is here whenever this is in view.
   useEffect(() => {
-    if (stage === "ask" || !pane.current) return;
+    if (walden !== "look") return;
+    const timer = setTimeout(
+      () => setStages((all) => ({ ...all, walden: "done" })),
+      2600,
+    );
+    return () => clearTimeout(timer);
+  }, [walden]);
+
+  useEffect(() => {
+    if (pasta !== "look") return;
+    const timer = setTimeout(
+      () => setStages((all) => ({ ...all, pasta: "done" })),
+      3200,
+    );
+    return () => clearTimeout(timer);
+  }, [pasta]);
+
+  // Once a task is open, Skink's line is here whenever the sample is in view.
+  useEffect(() => {
+    if (!open || !pane.current) return;
     const watch = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) putLine("sample");
@@ -65,20 +127,87 @@ export function Demo() {
     );
     watch.observe(pane.current);
     return () => watch.disconnect();
-  }, [stage]);
+  }, [open]);
 
   function restart() {
+    setStages(START);
     setName("");
     setSeats("");
-    go("ask");
+    show(null);
   }
 
-  const has = stage === "look" || stage === "answer" || stage === "act";
+  const stage = open ? stages[open] : "new";
+  const has = works(stage) || stage === "answer";
+  const pages: Record<Id, ReactNode> = {
+    pottery:
+      pottery === "done" ? (
+        <div className="coveThanks">
+          <h3>See you Saturday, {name.trim()}.</h3>
+          <p>
+            Intro to the wheel, 10 a.m.
+            <br />
+            {seats === "1" ? "One seat, $68" : "Two seats, $136"}
+            <br />
+            Pay at the studio
+          </p>
+        </div>
+      ) : (
+        <CoveClay
+          name={name}
+          seats={seats}
+          inert={has}
+          onName={setName}
+          onSeats={setSeats}
+          onReserve={() => go("pottery", "done")}
+        />
+      ),
+    library: <Library />,
+    seeds: <Seeds />,
+    walden: <Walden marked={walden === "done"} />,
+    pasta: <Pasta />,
+  };
+
+  const list = (
+    <ul className="tasks" aria-label="Tasks">
+      {open && (
+        <li className="new">
+          <button type="button" onClick={() => show(null)}>
+            New task
+          </button>
+        </li>
+      )}
+      {(["library", "seeds", "walden", "pottery", "pasta"] as const).map(
+        (id) => {
+          const idea = id === "pasta" && pasta === "new";
+          if (id === "pottery" && pottery === "new") return null;
+          const says = status(id, stages[id]);
+          return (
+            <li className={idea ? "idea" : undefined} key={id}>
+              <button
+                type="button"
+                aria-current={id === open || undefined}
+                onClick={() => (idea ? go(id, "look") : show(id))}
+              >
+                {TASKS[id].name}
+                {says && (
+                  <span
+                    className={stages[id] === "answer" ? "needs" : undefined}
+                  >
+                    {says}
+                  </span>
+                )}
+              </button>
+            </li>
+          );
+        },
+      )}
+    </ul>
+  );
 
   return (
     <div className="demo">
       <div
-        className={`window skink ${stage === "ask" ? "start" : "open"}`}
+        className={`window skink ${open ? "open" : "start"}`}
         data-stage={stage}
         ref={pane}
         tabIndex={-1}
@@ -89,66 +218,51 @@ export function Demo() {
           <i />
         </span>
 
-        {stage === "ask" ? (
+        {!open && (
           <div className="next">
-            <div className="nextBox">
-              <p>{TASK}</p>
-              <button type="button" className="go" onClick={() => go("look")}>
-                Go
-              </button>
-            </div>
-            <Tasks stage={stage} />
+            {pottery === "new" ? (
+              <div className="nextBox">
+                <p>{TASKS.pottery.name}</p>
+                <button
+                  type="button"
+                  className="go"
+                  onClick={() => go("pottery", "look")}
+                >
+                  Go
+                </button>
+              </div>
+            ) : (
+              <div className="nextBox empty">
+                <p>What’s next?</p>
+              </div>
+            )}
+            {list}
           </div>
-        ) : (
+        )}
+
+        {open && (
           <>
-            <Tasks stage={stage} />
+            {list}
             <p className="where">
-              {SITE}
-              <span>/workshops</span>
+              {TASKS[open].site}
+              <span>{TASKS[open].path}</span>
             </p>
-            <div className={`page${has ? " has" : ""}`}>
-              {stage === "booked" ? (
-                <div className="coveThanks">
-                  <h3>See you Saturday, {name.trim()}.</h3>
-                  <p>
-                    Intro to the wheel, 10 a.m.
-                    <br />
-                    {seats === "1" ? "One seat, $68" : "Two seats, $136"}. Pay
-                    at the studio.
-                  </p>
-                </div>
-              ) : (
-                <CoveClay
-                  name={name}
-                  seats={seats}
-                  inert={has}
-                  onName={setName}
-                  onSeats={setSeats}
-                  onReserve={() => go("booked")}
-                />
-              )}
+            <div className={`page${has ? " has" : ""}`} key={open}>
+              {pages[open]}
               <Border tail={12} steps={40} />
             </div>
             <div className="talk">
-              <div aria-live="polite">
-                <p className="yours">{TASK}</p>
-                {(stage === "look" || stage === "answer") && (
-                  <p className="did">Opened {SITE}</p>
-                )}
-                {stage === "act" && <p className="did">Filling in the form</p>}
-                {stage === "booked" && (
-                  <>
-                    <p>Booked. You pay at the studio.</p>
-                    <p className="did">Opened {SITE} and sent the form</p>
-                  </>
-                )}
-                {stage === "yours" && (
-                  <p>Nothing was filled in or sent. The page is yours.</p>
-                )}
+              <button type="button" className="back" onClick={() => show(null)}>
+                ‹ List
+              </button>
+              <div className="said" aria-live="polite">
+                <Said id={open} stage={stage} />
               </div>
-              {stage === "answer" && (
+              {open === "pottery" && stage === "answer" && (
                 <fieldset className="wants">
-                  <legend>Skink wants to do 3 things on {SITE}</legend>
+                  <legend>
+                    Skink wants to do 3 things on {TASKS[open].site}
+                  </legend>
                   <ol>
                     <li>Type “{ASKED.name}” in “Name”</li>
                     <li>Press “2 seats” under “Seats”</li>
@@ -158,27 +272,42 @@ export function Demo() {
                   <button
                     type="button"
                     className="go"
-                    onClick={() => go("act")}
+                    onClick={() => go("pottery", "act")}
                   >
                     Allow all 3
                   </button>
                   <button
                     type="button"
                     className="plain"
-                    onClick={() => go("yours")}
+                    onClick={() => go("pottery", "yours")}
                   >
                     Deny
                   </button>
                 </fieldset>
               )}
-              {(stage === "booked" || stage === "yours") && (
-                <button type="button" className="plain" onClick={restart}>
-                  Start again
-                </button>
+              {open === "pottery" &&
+                (stage === "done" || stage === "yours") && (
+                  <button type="button" className="plain" onClick={restart}>
+                    Start again
+                  </button>
+                )}
+              {open === "walden" && stage === "new" ? (
+                <div className="reply asking">
+                  <p>{RELICS}</p>
+                  <button
+                    type="button"
+                    className="go"
+                    onClick={() => go("walden", "look")}
+                  >
+                    Send
+                    <Spiral />
+                  </button>
+                </div>
+              ) : (
+                <div className="reply" aria-hidden="true">
+                  {!has && <Spiral />}
+                </div>
               )}
-              <div className="reply" aria-hidden="true">
-                {!has && <Spiral />}
-              </div>
             </div>
           </>
         )}
@@ -190,28 +319,41 @@ export function Demo() {
   );
 }
 
-function Tasks({ stage }: { stage: Stage }) {
+/** The conversation: your words, the answer, and what Skink did. The page is
+ * the answer, so the words stay few. */
+function Said({ id, stage }: { id: Id; stage: Stage }) {
+  const { name, site } = TASKS[id];
+  if (id === "walden") {
+    if (stage === "new") return null;
+    return (
+      <>
+        <p className="yours">{RELICS}</p>
+        {stage === "done" ? (
+          <p>
+            Things kept because someone treasured them. A relic usually sits in
+            a case, but anyone can carry a sentence around.
+          </p>
+        ) : (
+          <p className="did">Reading the page</p>
+        )}
+      </>
+    );
+  }
   return (
-    <ul className="tasks" aria-label="Tasks">
-      {stage !== "ask" && <li className="new">New task</li>}
-      {OTHERS.map((task) => (
-        <li key={task}>{task}</li>
-      ))}
-      {stage !== "ask" && (
-        <li className="current">
-          {TASK}
-          {STATUS[stage] && (
-            <span className={stage === "answer" ? "needs" : undefined}>
-              {STATUS[stage]}
-            </span>
-          )}
-        </li>
+    <>
+      <p className="yours">{name}</p>
+      {id === "library" && (
+        <p>At 1 this week. Most Saturdays it’s open until 5.</p>
       )}
-      {IDEAS.map((task) => (
-        <li className="idea" key={task}>
-          {task}
-        </li>
-      ))}
-    </ul>
+      {id === "seeds" && <p>These four, all indoors.</p>}
+      {id === "pottery" && stage === "done" && (
+        <p>Booked. You pay at the studio.</p>
+      )}
+      {stage === "yours" ? (
+        <p>Nothing was filled in or sent. The page is yours.</p>
+      ) : (
+        <p className="did">Opened {site}</p>
+      )}
+    </>
   );
 }
