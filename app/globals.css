@@ -354,7 +354,7 @@ nav a:hover {
     go-round 9s linear infinite;
 }
 
-:root[data-line="sample"] .lined > svg,
+:root[data-line="sample"] .lined:not(.here) > svg,
 :root[data-line="bottom"] .top > svg,
 :root:not([data-line="bottom"]) .bottom > svg,
 :root:not([data-line="sample"]) .skink :is(.spiral, .border),
@@ -528,6 +528,8 @@ nav a:hover {
 
 .nextBox {
   display: grid;
+  align-content: space-between;
+  min-height: 114px;
   gap: 16px;
   justify-items: end;
   padding: 17px 16px 14px 20px;
@@ -775,9 +777,38 @@ nav a:hover {
   height: 34px;
 }
 
-.finish .plain,
-.nextBox .plain {
+.finish .plain {
   background: var(--pressed);
+}
+
+.last > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.last .plain {
+  margin-left: -15px;
+  color: var(--quiet);
+}
+
+.last .main {
+  min-height: 34px;
+  padding-block: 0;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.last .border {
+  inset: -4px;
+  width: calc(100% + 8px);
+  height: calc(100% + 8px);
+}
+
+.last .border rect {
+  rx: 11px;
 }
 
 .reply .spiral {
@@ -1308,6 +1339,14 @@ footer nav {
   .talk {
     grid-area: 2 / 1;
     padding: 10px 16px 16px;
+  }
+
+  .nextBox {
+    min-height: 154px;
+  }
+
+  .last .main {
+    min-height: 44px;
   }
 
   .finish {

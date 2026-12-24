@@ -99,7 +99,7 @@ export default async function Home() {
               something, it shows you what and waits for your answer.
             </p>
           </div>
-          <Demo />
+          <Demo download={release.url} />
         </section>
 
         <section className="part window sheet">

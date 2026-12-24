@@ -62,7 +62,7 @@ function status(id: Id, stage: Stage): string | null {
   return stage === "look" ? `Reading ${TASKS[id].site}` : null;
 }
 
-export function Demo() {
+export function Demo({ download }: { download: string }) {
   const [open, setOpen] = useState<Id | null>(null);
   const [stages, setStages] = useState(START);
   const [completed, setCompleted] = useState<Id[]>([]);
@@ -246,7 +246,20 @@ export function Demo() {
 
         {!open && (
           <div className="next">
-            {pottery === "new" ? (
+            {completed.includes("pottery") ? (
+              <div className="nextBox last">
+                <p>Download Skink for Mac</p>
+                <div>
+                  <button type="button" className="plain" onClick={restart}>
+                    Start again
+                  </button>
+                  <a className="main lined here" href={download}>
+                    Download
+                    <Border tail={30} steps={40} />
+                  </a>
+                </div>
+              </div>
+            ) : pottery === "new" ? (
               <div className="nextBox">
                 <p>{TASKS.pottery.name}</p>
                 <button
@@ -260,11 +273,6 @@ export function Demo() {
             ) : (
               <div className="nextBox empty">
                 <p>What’s next?</p>
-                {completed.includes("pottery") && (
-                  <button type="button" className="plain" onClick={restart}>
-                    Start again
-                  </button>
-                )}
               </div>
             )}
             {list}
