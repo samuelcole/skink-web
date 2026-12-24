@@ -260,16 +260,7 @@ export function Demo({ download }: { download: string }) {
 
         {!open && (
           <div className="next">
-            {completed.includes("pottery") ? (
-              <a className="nextBox last" href={download}>
-                <span className="ask">What’s next?</span>
-                <span>Download Skink for Mac</span>
-                <span className="main lined here">
-                  Download
-                  <Border tail={30} steps={40} />
-                </span>
-              </a>
-            ) : pottery === "new" ? (
+            {pottery === "new" ? (
               <div className="nextBox">
                 <p>{TASKS.pottery.name}</p>
                 <button
@@ -281,12 +272,17 @@ export function Demo({ download }: { download: string }) {
                 </button>
               </div>
             ) : (
-              <div className="nextBox empty">
-                <p>What’s next?</p>
-              </div>
+              <a className="nextBox last" href={download}>
+                <span className="ask">What’s next?</span>
+                <span>Download Skink for Mac</span>
+                <span className="main lined here">
+                  Download
+                  <Border tail={30} steps={40} />
+                </span>
+              </a>
             )}
             {list}
-            {completed.includes("pottery") && (
+            {pottery !== "new" && (
               <button type="button" className="plain again" onClick={restart}>
                 Start again
               </button>

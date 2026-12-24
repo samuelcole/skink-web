@@ -883,11 +883,6 @@ nav a:hover {
   color: inherit;
 }
 
-.nextBox.empty p {
-  min-height: 60px;
-  color: var(--quiet);
-}
-
 /* The other pages: made-up sites, each with its own look */
 
 .site {
