@@ -65,6 +65,7 @@ function status(id: Id, stage: Stage): string | null {
 export function Demo() {
   const [open, setOpen] = useState<Id | null>(null);
   const [stages, setStages] = useState(START);
+  const [completed, setCompleted] = useState<Id[]>([]);
   const [name, setName] = useState("");
   const [seats, setSeats] = useState("");
   const pane = useRef<HTMLDivElement>(null);
@@ -131,12 +132,24 @@ export function Demo() {
 
   function restart() {
     setStages(START);
+    setCompleted([]);
     setName("");
     setSeats("");
     show(null);
   }
 
+  function complete(id: Id) {
+    setCompleted((all) => [...all, id]);
+    show(null);
+  }
+
+  function undo(id: Id) {
+    setCompleted((all) => all.filter((one) => one !== id));
+    pane.current?.focus({ preventScroll: true });
+  }
+
   const stage = open ? stages[open] : "new";
+  const finished = open && stage === "done" && !completed.includes(open);
   const has = works(stage) || stage === "answer";
   const pages: Record<Id, ReactNode> = {
     pottery:
@@ -181,8 +194,9 @@ export function Demo() {
           const idea = id === "pasta" && pasta === "new";
           if (id === "pottery" && pottery === "new") return null;
           const says = status(id, stages[id]);
+          const over = completed.includes(id);
           return (
-            <li className={idea ? "idea" : undefined} key={id}>
+            <li className={idea ? "idea" : over ? "over" : undefined} key={id}>
               <button
                 type="button"
                 aria-current={id === open || undefined}
@@ -197,6 +211,18 @@ export function Demo() {
                   </span>
                 )}
               </button>
+              {over && (
+                <p>
+                  Completed
+                  <button
+                    type="button"
+                    aria-label={`Undo completing ${TASKS[id].name}`}
+                    onClick={() => undo(id)}
+                  >
+                    Undo
+                  </button>
+                </p>
+              )}
             </li>
           );
         },
@@ -234,6 +260,11 @@ export function Demo() {
             ) : (
               <div className="nextBox empty">
                 <p>What’s next?</p>
+                {completed.includes("pottery") && (
+                  <button type="button" className="plain" onClick={restart}>
+                    Start again
+                  </button>
+                )}
               </div>
             )}
             {list}
@@ -252,9 +283,15 @@ export function Demo() {
               <Border tail={12} steps={40} />
             </div>
             <div className="talk">
-              <button type="button" className="back" onClick={() => show(null)}>
-                ‹ List
-              </button>
+              {!finished && (
+                <button
+                  type="button"
+                  className="back"
+                  onClick={() => show(null)}
+                >
+                  ‹ List
+                </button>
+              )}
               <div className="said" aria-live="polite">
                 <Said id={open} stage={stage} />
               </div>
@@ -285,12 +322,11 @@ export function Demo() {
                   </button>
                 </fieldset>
               )}
-              {open === "pottery" &&
-                (stage === "done" || stage === "yours") && (
-                  <button type="button" className="plain" onClick={restart}>
-                    Start again
-                  </button>
-                )}
+              {open === "pottery" && stage === "yours" && (
+                <button type="button" className="plain" onClick={restart}>
+                  Start again
+                </button>
+              )}
               {open === "walden" && stage === "new" ? (
                 <div className="reply asking">
                   <p>{RELICS}</p>
@@ -308,6 +344,17 @@ export function Demo() {
                   {!has && <Spiral />}
                 </div>
               )}
+              <div className="finish">
+                {finished && (
+                  <button
+                    type="button"
+                    className="plain"
+                    onClick={() => complete(open)}
+                  >
+                    Complete
+                  </button>
+                )}
+              </div>
             </div>
           </>
         )}
