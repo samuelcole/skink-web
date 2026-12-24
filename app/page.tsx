@@ -111,7 +111,7 @@ export default async function Home() {
 
         <section className="part window sheet">
           <div>
-            <h2>You have the last word.</h2>
+            <h2>You stay in control.</h2>
             <p>
               Skink asks before it clicks or types. It shows you the spot on the
               page and what it wants to do there.
