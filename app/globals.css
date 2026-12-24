@@ -725,14 +725,10 @@ nav a:hover {
 }
 
 .wants {
-  min-width: 0;
-  margin: auto 0 0;
-  padding: 0;
-  border: 0;
+  margin-top: auto;
 }
 
-.wants legend {
-  padding: 0;
+#wants {
   font-weight: 600;
 }
 
@@ -781,19 +777,35 @@ nav a:hover {
   background: var(--pressed);
 }
 
-.last > div {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
+.last {
+  text-decoration: none;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  align-content: center;
+  gap: 4px 16px;
+  justify-items: start;
 }
 
-.last .plain {
-  margin-left: -15px;
+.last .ask {
+  font: 21px / 1.4 var(--serif);
+  letter-spacing: -0.01em;
+}
+
+.last > :nth-child(2) {
+  grid-row: 2;
   color: var(--quiet);
+  font-size: 15px;
+}
+
+.again {
+  position: absolute;
+  bottom: 16px;
+  background: var(--pressed);
 }
 
 .last .main {
+  grid-area: 1 / 2 / 3;
+  align-self: center;
   min-height: 34px;
   padding-block: 0;
   border-radius: 8px;
@@ -817,6 +829,34 @@ nav a:hover {
   width: 18px;
   height: 18px;
   color: var(--quiet);
+}
+
+.back-to-skink button {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+}
+
+.back-to-skink .spiral {
+  color: var(--button);
+}
+
+@media (hover: hover) {
+  .back-to-skink button:hover {
+    background: var(--pressed);
+  }
+}
+
+/* For screen readers only. */
+.heard {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 .asking {
@@ -1301,7 +1341,7 @@ footer nav {
 
   /* One thing at a time, as in the app: the page, and Skink under it. */
   .skink {
-    height: 708px;
+    height: 738px;
   }
 
   .skink .traffic {
@@ -1313,7 +1353,7 @@ footer nav {
   }
 
   .open {
-    grid-template: minmax(0, 1fr) 320px / minmax(0, 1fr);
+    grid-template: minmax(0, 1fr) 350px / minmax(0, 1fr);
     gap: 0;
     padding: 0;
   }
@@ -1347,6 +1387,10 @@ footer nav {
 
   .last .main {
     min-height: 44px;
+  }
+
+  .again {
+    left: 16px;
   }
 
   .finish {
@@ -1389,6 +1433,10 @@ footer nav {
 
   .reply.asking {
     display: grid;
+  }
+
+  .reply.back-to-skink {
+    display: block;
   }
 
   .site {

@@ -12,8 +12,9 @@ import { Library, Pasta, Seeds, Walden } from "./pages";
 type Id = "pottery" | "library" | "seeds" | "walden" | "pasta";
 
 /** new: not started. look: Skink has the page. answer: it waits for a yes.
- * act: it fills in the form. yours: the person said no. done: answered. */
-type Stage = "new" | "look" | "answer" | "act" | "yours" | "done";
+ * act: it fills in the form. denied: the person said no. yours: the person has
+ * the page, until they hand it back. done: answered. */
+type Stage = "new" | "look" | "answer" | "act" | "denied" | "yours" | "done";
 
 const TASKS: Record<Id, { name: string; site: string; path: string }> = {
   pottery: {
@@ -92,7 +93,7 @@ export function Demo({ download }: { download: string }) {
     }
     if (pottery !== "act") return;
     const timers = [
-      setTimeout(() => setName(ASKED.name), 700),
+      setTimeout(() => setName((now) => now.trim() || ASKED.name), 700),
       setTimeout(() => setSeats(ASKED.seats), 1500),
       setTimeout(() => next("done"), 2600),
     ];
@@ -143,6 +144,13 @@ export function Demo({ download }: { download: string }) {
     show(null);
   }
 
+  // Use the page while Skink has it, and it's yours.
+  function take() {
+    if (open && (has || stage === "denied")) {
+      setStages((all) => ({ ...all, [open]: "yours" }));
+    }
+  }
+
   function undo(id: Id) {
     setCompleted((all) => all.filter((one) => one !== id));
     pane.current?.focus({ preventScroll: true });
@@ -151,6 +159,13 @@ export function Demo({ download }: { download: string }) {
   const stage = open ? stages[open] : "new";
   const finished = open && stage === "done" && !completed.includes(open);
   const has = works(stage) || stage === "answer";
+  const mine = stage === "yours" || stage === "denied";
+  // Only what's left to do: the person may have filled some of it in.
+  const steps = [
+    !name.trim() && `Type “${ASKED.name}” in “Name”`,
+    seats !== ASKED.seats && "Press “2 seats” under “Seats”",
+    "Press “Reserve, pay at the studio”",
+  ].filter((step) => step !== false);
   const pages: Record<Id, ReactNode> = {
     pottery:
       pottery === "done" ? (
@@ -168,7 +183,6 @@ export function Demo({ download }: { download: string }) {
         <CoveClay
           name={name}
           seats={seats}
-          inert={has}
           onName={setName}
           onSeats={setSeats}
           onReserve={() => go("pottery", "done")}
@@ -247,18 +261,14 @@ export function Demo({ download }: { download: string }) {
         {!open && (
           <div className="next">
             {completed.includes("pottery") ? (
-              <div className="nextBox last">
-                <p>Download Skink for Mac</p>
-                <div>
-                  <button type="button" className="plain" onClick={restart}>
-                    Start again
-                  </button>
-                  <a className="main lined here" href={download}>
-                    Download
-                    <Border tail={30} steps={40} />
-                  </a>
-                </div>
-              </div>
+              <a className="nextBox last" href={download}>
+                <span className="ask">What’s next?</span>
+                <span>Download Skink for Mac</span>
+                <span className="main lined here">
+                  Download
+                  <Border tail={30} steps={40} />
+                </span>
+              </a>
             ) : pottery === "new" ? (
               <div className="nextBox">
                 <p>{TASKS.pottery.name}</p>
@@ -276,6 +286,11 @@ export function Demo({ download }: { download: string }) {
               </div>
             )}
             {list}
+            {completed.includes("pottery") && (
+              <button type="button" className="plain again" onClick={restart}>
+                Start again
+              </button>
+            )}
           </div>
         )}
 
@@ -286,7 +301,14 @@ export function Demo({ download }: { download: string }) {
               {TASKS[open].site}
               <span>{TASKS[open].path}</span>
             </p>
-            <div className={`page${has ? " has" : ""}`} key={open}>
+            <div
+              className={`page${has ? " has" : ""}`}
+              key={open}
+              onClickCapture={take}
+              onKeyDownCapture={(event) => {
+                if (event.key !== "Tab" && event.key !== "Shift") take();
+              }}
+            >
               {pages[open]}
               <Border tail={12} steps={40} />
             </div>
@@ -302,16 +324,20 @@ export function Demo({ download }: { download: string }) {
               )}
               <div className="said" aria-live="polite">
                 <Said id={open} stage={stage} />
+                {has && <span className="heard">Skink has the page</span>}
+                {mine && <span className="heard">You have the page</span>}
               </div>
               {open === "pottery" && stage === "answer" && (
-                <fieldset className="wants">
-                  <legend>
-                    Skink wants to do 3 things on {TASKS[open].site}
-                  </legend>
+                <section className="wants" aria-labelledby="wants">
+                  <p id="wants">
+                    Skink wants to do {steps.length}{" "}
+                    {steps.length === 1 ? "thing" : "things"} on{" "}
+                    {TASKS[open].site}
+                  </p>
                   <ol>
-                    <li>Type “{ASKED.name}” in “Name”</li>
-                    <li>Press “2 seats” under “Seats”</li>
-                    <li>Press “Reserve, pay at the studio”</li>
+                    {steps.map((step) => (
+                      <li key={step}>{step}</li>
+                    ))}
                   </ol>
                   <p className="did">This sends a form.</p>
                   <button
@@ -319,21 +345,20 @@ export function Demo({ download }: { download: string }) {
                     className="go"
                     onClick={() => go("pottery", "act")}
                   >
-                    Allow all 3
+                    {steps.length === 1
+                      ? "Allow"
+                      : steps.length === 2
+                        ? "Allow both"
+                        : "Allow all 3"}
                   </button>
                   <button
                     type="button"
                     className="plain"
-                    onClick={() => go("pottery", "yours")}
+                    onClick={() => go("pottery", "denied")}
                   >
                     Deny
                   </button>
-                </fieldset>
-              )}
-              {open === "pottery" && stage === "yours" && (
-                <button type="button" className="plain" onClick={restart}>
-                  Start again
-                </button>
+                </section>
               )}
               {open === "walden" && stage === "new" ? (
                 <div className="reply asking">
@@ -344,6 +369,16 @@ export function Demo({ download }: { download: string }) {
                     onClick={() => go("walden", "look")}
                   >
                     Send
+                    <Spiral />
+                  </button>
+                </div>
+              ) : mine ? (
+                <div className="reply back-to-skink">
+                  <button
+                    type="button"
+                    aria-label="Hand back the page"
+                    onClick={() => go(open, "look")}
+                  >
                     <Spiral />
                   </button>
                 </div>
@@ -389,7 +424,7 @@ function Said({ id, stage }: { id: Id; stage: Stage }) {
             a case, but anyone can carry a sentence around.
           </p>
         ) : (
-          <p className="did">Reading the page</p>
+          stage === "look" && <p className="did">Reading the page</p>
         )}
       </>
     );
@@ -404,11 +439,8 @@ function Said({ id, stage }: { id: Id; stage: Stage }) {
       {id === "pottery" && stage === "done" && (
         <p>Booked. You pay at the studio.</p>
       )}
-      {stage === "yours" ? (
-        <p>Nothing was filled in or sent. The page is yours.</p>
-      ) : (
-        <p className="did">Opened {site}</p>
-      )}
+      <p className="did">Opened {site}</p>
+      {stage === "denied" && <p>Nothing was sent.</p>}
     </>
   );
 }
