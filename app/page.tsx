@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { Demo } from "@/components/demo";
 import { Levels } from "@/components/levels";
+import { LineButton } from "@/components/line-button";
 import { Mark } from "@/components/mark";
 import { getRelease, REPO_URL } from "@/lib/release";
 import coast from "./coast.webp";
@@ -72,9 +73,7 @@ export default async function Home() {
               and fill out forms. You choose what to share and when to take
               over.
             </p>
-            <a className="main" href={release.url}>
-              Download for Mac
-            </a>
+            <LineButton href={release.url}>Download for Mac</LineButton>
             <small>{facts}</small>
           </div>
           <div className="art">

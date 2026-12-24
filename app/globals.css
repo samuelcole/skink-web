@@ -263,6 +263,81 @@ nav a:hover {
   object-fit: cover;
 }
 
+/* Skink's line: a spiral at rest, then a border round the button */
+
+.lined {
+  position: relative;
+}
+
+.spiral {
+  position: absolute;
+  right: 18px;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-dasharray: 100 200;
+  animation: let-out 0.5s cubic-bezier(0.3, 0.7, 0.2, 1) 1.2s both;
+}
+
+.round {
+  position: absolute;
+  inset: -5px;
+  width: calc(100% + 10px);
+  height: calc(100% + 10px);
+  overflow: visible;
+  pointer-events: none;
+}
+
+.round rect {
+  x: 1px;
+  y: 1px;
+  width: calc(100% - 2px);
+  height: calc(100% - 2px);
+  rx: 15px;
+  fill: none;
+  stroke: var(--ink);
+  stroke-dashoffset: calc(var(--at) * 1px);
+  opacity: var(--strength);
+  animation:
+    come-round 0.12s linear calc(1.25s + var(--late)) both,
+    go-round 9s linear infinite;
+}
+
+@keyframes let-out {
+  85% {
+    opacity: 1;
+  }
+  to {
+    stroke-dasharray: 0 200;
+    opacity: 0;
+  }
+}
+
+@keyframes come-round {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes go-round {
+  to {
+    stroke-dashoffset: calc((var(--at) - 100) * 1px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spiral {
+    display: none;
+  }
+
+  .round rect {
+    animation: none;
+  }
+}
+
 /* Sections */
 
 .part {
