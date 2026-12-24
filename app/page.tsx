@@ -1,6 +1,5 @@
 import Image from "next/image";
 import { Demo } from "@/components/demo";
-import { Levels } from "@/components/levels";
 import { LineButton } from "@/components/line-button";
 import { Mark } from "@/components/mark";
 import { getRelease, REPO_URL } from "@/lib/release";
@@ -44,6 +43,14 @@ const LIMITS = [
     name: "Chats are saved unencrypted",
     detail: "They stay in a folder on your Mac. You can delete any of them.",
   },
+];
+
+// What this release does. It has no setting for how far Skink may go.
+const RULES = [
+  { name: "Read the page", answer: "Does it" },
+  { name: "Click and type", answer: "Asks first", asks: true },
+  { name: "Pay, post, send or delete", answer: "Always asks", asks: true },
+  { name: "Passwords and card numbers", answer: "Yours to type" },
 ];
 
 export default async function Home() {
@@ -104,13 +111,20 @@ export default async function Home() {
 
         <section className="part window sheet">
           <div>
-            <h2>You set the limit.</h2>
+            <h2>You have the last word.</h2>
             <p>
-              Choose how far Skink may go, everywhere or one site at a time.
-              Paying, posting, sending and deleting are never automatic.
+              Skink asks before it clicks or types. It shows you the spot on the
+              page and what it wants to do there.
             </p>
           </div>
-          <Levels />
+          <ul className="rules">
+            {RULES.map(({ name, answer, asks }) => (
+              <li key={name}>
+                <b>{name}</b>
+                <span className={asks ? "asks" : undefined}>{answer}</span>
+              </li>
+            ))}
+          </ul>
         </section>
 
         <section className="part window sheet" id="models">

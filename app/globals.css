@@ -1173,26 +1173,7 @@ label.coveField {
   background: #84311a;
 }
 
-/* Levels */
-
-.levels label {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  font-size: 15px;
-}
-
-.levels output {
-  font-weight: 600;
-}
-
-.levels input {
-  width: 100%;
-  height: 32px;
-  margin: 8px 0 14px;
-  accent-color: var(--green);
-  cursor: pointer;
-}
+/* What Skink asks about */
 
 .asks {
   padding: 3px 10px;
