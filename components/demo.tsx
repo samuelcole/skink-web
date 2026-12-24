@@ -32,7 +32,7 @@ const TASKS: Record<Id, { name: string; site: string; path: string }> = {
     path: "/calendar",
   },
   walden: {
-    name: "Walden, chapter 3",
+    name: "Read Walden, chapter 3",
     site: "walden.example",
     path: "/reading",
   },
