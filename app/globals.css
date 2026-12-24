@@ -263,47 +263,103 @@ nav a:hover {
   object-fit: cover;
 }
 
-/* Skink's line: a spiral at rest, then a border round the button */
+/* Skink's line: a spiral at rest, or a border. There's only one: whichever
+ * place `data-line` names has it. */
 
 .lined {
   position: relative;
 }
 
-.spiral {
+.spiral,
+.border {
   position: absolute;
-  right: 18px;
-  width: 20px;
-  height: 20px;
+  overflow: visible;
   fill: none;
+  pointer-events: none;
+}
+
+.spiral {
   stroke: currentColor;
   stroke-width: 1.8;
   stroke-linecap: round;
   stroke-dasharray: 100 200;
-  animation: let-out 0.5s cubic-bezier(0.3, 0.7, 0.2, 1) 1.2s both;
 }
 
-.round {
-  position: absolute;
+.lined .spiral {
+  right: 18px;
+  width: 20px;
+  height: 20px;
+}
+
+.border {
   inset: -5px;
   width: calc(100% + 10px);
   height: calc(100% + 10px);
-  overflow: visible;
-  pointer-events: none;
 }
 
-.round rect {
+.border rect {
   x: 1px;
   y: 1px;
   width: calc(100% - 2px);
   height: calc(100% - 2px);
   rx: 15px;
-  fill: none;
   stroke: var(--ink);
   stroke-dashoffset: calc(var(--at) * 1px);
   opacity: var(--strength);
   animation:
-    come-round 0.12s linear calc(1.25s + var(--late)) both,
+    come-round 0.12s linear var(--late) both,
     go-round 9s linear infinite;
+}
+
+/* The page's border goes on out of sight below the window. */
+.page .border {
+  height: calc(100% + 40px);
+}
+
+.page .border rect {
+  --ink: #1d332b;
+  rx: 14px;
+  animation-duration: 0.12s, 20s;
+}
+
+[data-stage="answer"] .border rect {
+  animation-play-state: running, paused;
+}
+
+/* At the top it lets itself out, once. */
+.top .spiral {
+  animation: let-out 0.5s cubic-bezier(0.3, 0.7, 0.2, 1) 1.2s both;
+}
+
+.top .border rect {
+  animation-delay: calc(1.25s + var(--late)), 0s;
+}
+
+/* At the bottom it curls up again, beside the words. */
+.bottom {
+  padding-right: 52px;
+}
+
+.bottom .spiral {
+  right: 16px;
+}
+
+.bottom .spiral {
+  animation: let-out 0.7s cubic-bezier(0.3, 0.7, 0.2, 1) 0.35s reverse both;
+}
+
+.bottom .border rect {
+  animation:
+    come-round 0.2s linear calc(0.6s - var(--late)) reverse both,
+    go-round 9s linear infinite;
+}
+
+:root[data-line="sample"] .lined > svg,
+:root[data-line="bottom"] .top > svg,
+:root:not([data-line="bottom"]) .bottom > svg,
+:root:not([data-line="sample"]) .skink :is(.spiral, .border),
+.page:not(.has) .border {
+  display: none;
 }
 
 @keyframes let-out {
@@ -325,16 +381,6 @@ nav a:hover {
 @keyframes go-round {
   to {
     stroke-dashoffset: calc((var(--at) - 100) * 1px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .spiral {
-    display: none;
-  }
-
-  .round rect {
-    animation: none;
   }
 }
 
@@ -397,141 +443,303 @@ nav a:hover {
   text-align: right;
 }
 
-/* Demo */
+/* The sample: the app's window, in the app's own colors (skink-gecko's DESIGN.md) */
 
 .demo {
   margin-top: 32px;
 }
 
 .demoNote {
-  margin-top: 10px;
+  margin-top: 14px;
 }
 
-.bar {
-  display: flex;
-  align-items: center;
-  gap: 22px;
-  min-height: 59px;
-  padding: 9px 19px;
-  border-bottom: 1px solid var(--line);
-  background: #f9faf7;
-}
-
-.address {
-  flex: 1;
-  min-width: 0;
-  max-width: 480px;
-  margin: 0 auto;
-  padding: 6px 10px;
-  overflow: hidden;
-  border-radius: 8px;
-  background: #edf0eb;
-  color: #476359;
+.skink {
+  --mat: #e8eae4;
+  --pressed: #d8ddd4;
+  --app-ink: #1d332b;
+  --quiet: #53615a;
+  --ghost: #5e6b64;
+  --edge: #77847c;
+  --button: #1d4a3a;
+  --needs: #a33808;
+  height: 590px;
+  color: var(--app-ink);
+  background: var(--mat);
   font-size: 14px;
-  text-align: center;
+  line-height: 1.4;
+}
+
+.skink:focus {
+  outline: none;
+}
+
+.skink .traffic {
+  position: absolute;
+  top: 17px;
+  left: 18px;
+}
+
+.skink p {
+  color: inherit;
+}
+
+.skink .did {
+  color: var(--quiet);
+  font-size: 13px;
+}
+
+.skink .go,
+.skink .plain {
+  min-height: 34px;
+  padding: 6px 15px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.skink .go {
+  color: #fbfcf8;
+  background: var(--button);
+}
+
+.skink .go:hover {
+  background: #143a2d;
+}
+
+.skink .plain:hover {
+  background: var(--pressed);
+}
+
+/* Nothing open */
+
+.start {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  padding: 118px 24px 24px;
+}
+
+.next {
+  width: min(100%, 560px);
+}
+
+.nextBox {
+  display: grid;
+  gap: 16px;
+  justify-items: end;
+  padding: 17px 16px 14px 20px;
+  border: 2px solid var(--button);
+  border-radius: 12px;
+  background: #fdfefb;
+}
+
+.nextBox p {
+  width: 100%;
+  font: 21px / 1.4 var(--serif);
+  letter-spacing: -0.01em;
+}
+
+.start .tasks {
+  margin-top: 26px;
+  font-size: 15px;
+}
+
+/* Tasks */
+
+.tasks li {
+  position: relative;
+  padding: 8px 10px 8px 34px;
+}
+
+.tasks li::before {
+  content: "";
+  position: absolute;
+  top: 10px;
+  left: 11px;
+  width: 13px;
+  height: 13px;
+  border: 1px solid #66756d;
+  border-radius: 50%;
+}
+
+.tasks .new {
+  margin: 0 10px 8px 0;
+  border-radius: 8px;
+  background: var(--pressed);
+}
+
+.tasks .new::before {
+  content: "+";
+  top: 1px;
+  border: 0;
+  font-size: 21px;
+  font-weight: 300;
+}
+
+.tasks .idea {
+  color: var(--ghost);
+}
+
+.tasks .idea::before {
+  opacity: 0.45;
+}
+
+.tasks span {
+  display: block;
+  color: var(--quiet);
+  font-size: 13px;
+}
+
+.tasks .needs {
+  color: var(--needs);
+  font-weight: 600;
+}
+
+/* A task and its page: the list, the page, the conversation */
+
+.open {
+  display: grid;
+  grid-template: 34px minmax(0, 1fr) / 172px minmax(0, 1fr) 216px;
+  gap: 14px 0;
+  padding: 12px 0 0 8px;
+}
+
+.open .tasks {
+  grid-area: 2 / 1;
+  font-size: 13px;
+}
+
+/* The open task runs on under the edge of its page. */
+.tasks .current {
+  margin: 6px -14px 6px 0;
+  padding-right: 22px;
+  border-radius: 7px 0 0 7px;
+  background: var(--pressed);
+  text-shadow: 0 0 0.6px currentColor;
+}
+
+.tasks .current span {
+  text-shadow: none;
+}
+
+.where {
+  grid-area: 1 / 2;
+  padding: 6px 12px;
+  overflow: hidden;
+  border: 1px solid #1d332b2b;
+  border-radius: 8px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/* Balances the controls on the left, so the address sits in the middle. */
-.bar::after {
-  content: "";
-  width: 97px;
+.where span {
+  color: var(--quiet);
 }
 
-.pane {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  place-items: center;
-  height: 430px;
-  padding: 32px;
-}
-
-.pane:focus {
-  outline: none;
-}
-
-.inner {
-  display: grid;
-  gap: 18px;
-  width: min(100%, 570px);
-}
-
-.compose {
-  display: grid;
-  gap: 26px;
-  justify-items: end;
-  padding: 17px 19px;
-  border: 1px solid #aac6b7;
-  border-radius: 15px;
-  background: white;
-  box-shadow: 0 0 0 4px #ebf2ea;
-}
-
-.compose p {
-  width: 100%;
-  color: var(--ink);
-  font-size: 19px;
-}
-
-.actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 12px;
-}
-
-.question {
-  padding: 25px 27px;
-  border: 1px solid #cddfd0;
-  border-radius: 19px;
-  background: white;
-  box-shadow: 0 18px 50px -18px #09281e42;
-  gap: 12px;
-}
-
-.visiting {
+.page {
   position: relative;
-  grid-template-rows: minmax(0, 1fr) auto;
-  place-items: stretch;
-  padding: 0;
+  grid-area: 2 / 2;
+  border-radius: 10px 10px 0 0;
+  background: #f8f3ea;
+  box-shadow:
+    0 0 0 1px #1d332b1f,
+    0 3px 14px #1d332b24;
 }
 
-.visiting .question {
-  position: absolute;
-  max-height: calc(100% - 12px);
-  overflow-y: auto;
-  outline: none;
-  top: 50%;
-  right: 24px;
-  display: grid;
-  width: calc(50% - 32px);
-  transform: translateY(-50%);
+.page > :first-child {
+  height: 100%;
+  overflow: hidden;
+  border-radius: inherit;
 }
 
-.askBar {
+.talk {
+  grid-area: 2 / 3;
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;
   gap: 12px;
-  padding: 8px 19px;
-  border-top: 1px solid var(--line);
-  background: #f9faf7;
+  min-height: 0;
+  padding: 0 14px 16px 20px;
 }
 
-/* The question covers part of the bar; keep its space, not its cut-off text. */
-.askBar[inert] > * {
-  visibility: hidden;
+.talk > div:first-child {
+  display: grid;
+  gap: 8px;
 }
 
-.askBar p {
-  flex: 1;
-  color: var(--muted);
-  font-size: 14px;
+.talk .yours {
+  font: 17px / 1.35 var(--serif);
 }
 
-.askBar .alt {
-  min-height: 44px;
-  padding: 8px 16px;
-  font-size: 14px;
+.wants {
+  min-width: 0;
+  margin: auto 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.wants legend {
+  padding: 0;
+  font-weight: 600;
+}
+
+.wants ol {
+  display: grid;
+  gap: 3px;
+  margin: 8px 0;
+  padding-left: 18px;
+}
+
+.wants .go {
+  margin: 10px 4px 0 0;
+}
+
+.reply {
+  position: relative;
+  flex: none;
+  width: 100%;
+  height: 74px;
+  margin-top: auto;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: #f1f4ee;
+}
+
+.wants + .reply,
+.talk > .plain + .reply {
+  margin-top: 0;
+}
+
+.talk > .plain {
+  margin: auto 0 0 -15px;
+}
+
+.reply .spiral {
+  right: 13px;
+  bottom: 13px;
+  width: 18px;
+  height: 18px;
+  color: var(--quiet);
+}
+
+.coveThanks {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 12px;
+  color: #2c211c;
+  font:
+    17px / 1.5 Optima,
+    Candara,
+    "Noto Sans",
+    "Segoe UI",
+    sans-serif;
+  text-align: center;
+}
+
+.coveThanks h3 {
+  color: #a03f24;
+  font-size: 32px;
+  font-weight: 400;
 }
 
 /* Cove Clay is someone else's site: its colors and type are its own. */
@@ -542,7 +750,7 @@ nav a:hover {
   --quiet: #6f5e54;
   --edge: #94806f;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 38% 1fr;
   min-height: 0;
   color: var(--ink);
   background: #f8f3ea;
@@ -559,26 +767,26 @@ nav a:hover {
 
 .coveName {
   position: absolute;
-  top: 40px;
-  left: 44px;
-  height: 104px;
+  top: 30px;
+  left: 28px;
+  height: 88px;
   aspect-ratio: 286 / 270;
 }
 
 .covePanel p {
   color: inherit;
   position: absolute;
-  bottom: 34px;
-  left: 45px;
+  bottom: 26px;
+  left: 29px;
   font-size: 15px;
   line-height: 1.45;
 }
 
 .covePot {
   position: absolute;
-  top: 50%;
-  right: 9%;
-  width: min(206px, 45%);
+  top: 52%;
+  right: 28px;
+  width: 46%;
   aspect-ratio: 208 / 322;
   transform: translateY(-50%);
 }
@@ -586,7 +794,7 @@ nav a:hover {
 .coveForm {
   display: grid;
   align-content: center;
-  padding: 0 56px;
+  padding: 0 36px;
 }
 
 .coveForm h3 {
@@ -714,116 +922,6 @@ label.coveField {
   background: #84311a;
 }
 
-.receipt {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-
-.receipt.single {
-  grid-template-columns: 1fr;
-}
-
-.receipt > div {
-  padding: 17px 19px;
-  border: 1px solid #e2ebdf;
-  border-radius: 15px;
-  background: var(--soft);
-}
-
-.receipt h4 {
-  margin-bottom: 8px;
-  font-size: 15px;
-}
-
-.receipt p {
-  font-size: 15px;
-}
-
-.spinning {
-  width: 20px;
-  height: 20px;
-  border: 2px solid #bfd5c7;
-  border-top-color: #15523a;
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.read {
-  display: grid;
-  place-items: center;
-  height: 330px;
-  padding: 32px 27px;
-}
-
-.read p {
-  max-width: 626px;
-  font: 23px / 1.62 var(--serif);
-  color: #514735;
-}
-
-.read mark {
-  color: inherit;
-  background: #f5e7ac;
-}
-
-.dock {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  min-height: 100px;
-  padding: 17px 5%;
-  border-top: 1px solid #d2e0d5;
-  background: #f3f9f4;
-}
-
-.dock img {
-  flex-shrink: 0;
-}
-
-.dock p {
-  flex: 1;
-  font-size: 15px;
-  color: var(--ink);
-}
-
-.switcher {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 3px;
-  margin-top: 19px;
-}
-
-.switcher button {
-  min-height: 40px;
-  padding: 7px 14px;
-  border-radius: 9px;
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.switcher button:hover {
-  background: #ffffff60;
-}
-
-.switcher button[aria-pressed="true"] {
-  background: #ffffffa8;
-  box-shadow: 0 1px 4px #12281912;
-}
-
-.switcher span {
-  margin-left: auto;
-  font-size: 13px;
-  color: #375a50;
-}
-
 /* Levels */
 
 .levels label {
@@ -840,17 +938,9 @@ label.coveField {
 .levels input {
   width: 100%;
   height: 32px;
-  margin: 8px 0 0;
+  margin: 8px 0 14px;
   accent-color: var(--green);
   cursor: pointer;
-}
-
-.ends {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 18px;
-  font-size: 13px;
-  color: var(--muted);
 }
 
 .asks {
@@ -977,47 +1067,59 @@ footer nav {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .bar {
-    gap: 10px;
-    padding: 9px;
+  /* One thing at a time, as in the app: the page, and Skink under it. */
+  .skink {
+    height: 680px;
   }
 
-  .bar .traffic,
-  .bar::after {
+  .skink .traffic {
     display: none;
   }
 
-  .pane {
-    height: 480px;
-    padding: 24px 6%;
+  .start {
+    padding: 40px 14px 14px;
   }
 
-  .question {
-    padding: 20px;
-  }
-
-  .visiting {
+  .open {
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+    gap: 0;
     padding: 0;
   }
 
-  .visiting .question {
-    right: 12px;
-    left: 12px;
-    width: auto;
+  .open .tasks,
+  .where,
+  .reply {
+    display: none;
   }
 
-  .askBar {
-    min-height: 71px;
-    padding: 8px 12px;
+  .page {
+    grid-area: 1 / 1;
+    margin: 6px;
+    border-radius: 13px;
   }
 
-  .askBar p {
-    font-size: 13px;
-    line-height: 1.35;
+  .page .border {
+    inset: -4px;
+    width: calc(100% + 8px);
+    height: calc(100% + 8px);
   }
 
-  .askBar .alt {
-    padding: 8px 12px;
+  .talk {
+    grid-area: 2 / 1;
+    padding: 10px 16px 16px;
+  }
+
+  .coveThanks h3 {
+    font-size: 27px;
+  }
+
+  .talk > .plain {
+    margin: 0 0 0 -15px;
+  }
+
+  .skink .go,
+  .skink .plain {
+    min-height: 44px;
   }
 
   .cove {
@@ -1060,33 +1162,6 @@ footer nav {
   .coveFields {
     margin-bottom: 12px;
   }
-
-  .receipt,
-  .receipt.single {
-    grid-template-columns: 1fr;
-  }
-
-  .receipt > div {
-    padding: 13px 16px;
-  }
-
-  .read p {
-    font-size: 20px;
-  }
-
-  .dock {
-    flex-wrap: wrap;
-    min-height: 150px;
-  }
-
-  .dock .main {
-    width: 100%;
-  }
-
-  .switcher span {
-    width: 100%;
-    margin: 6px 14px 0;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1098,5 +1173,10 @@ footer nav {
   *::before {
     transition: none !important;
     animation: none !important;
+  }
+
+  .top .spiral,
+  .bottom .border {
+    display: none;
   }
 }

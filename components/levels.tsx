@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 // Names and behavior match the app's acting levels.
-const LEVELS = ["Only guide me", "Act with my OK", "Just do it"];
+const LEVELS = ["You drive", "Ask me first", "Do it for me"];
 
 const ACTIONS = [
   { name: "Read the page", by: ["Does it", "Does it", "Does it"] },
@@ -36,10 +36,6 @@ export function Levels() {
         aria-valuetext={LEVELS[level]}
         onChange={(event) => setLevel(Number(event.target.value))}
       />
-      <div className="ends" aria-hidden="true">
-        <span>Shows me how</span>
-        <span>Does it for me</span>
-      </div>
       <ul className="rules" aria-live="polite">
         {ACTIONS.map(({ name, by }) => (
           <li key={name}>

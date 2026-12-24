@@ -8,19 +8,20 @@ import coast from "./coast.webp";
 
 const MODELS = [
   {
-    name: "On this Mac",
-    needs: "5.1 GB download · Needs 16 GB of memory or more",
-    detail: "Skink’s AI runs on your Mac, not on a server.",
-  },
-  {
     name: "Otari",
     needs: "Choose a server and sign in · No model download",
-    detail: "Your questions and page content go to the server you choose.",
+    detail:
+      "Your questions, pages and what Skink remembers go to the server you choose.",
+  },
+  {
+    name: "On this Mac",
+    needs: "5.4 GB download · Needs 16 GB of memory or more",
+    detail: "Skink’s AI runs on your Mac, not on a server.",
   },
   {
     name: "ChatGPT",
     needs: "Sign in through your browser · Uses your ChatGPT plan",
-    detail: "Your questions and page content go to OpenAI.",
+    detail: "Your questions, pages and what Skink remembers go to OpenAI.",
   },
 ];
 
@@ -73,7 +74,9 @@ export default async function Home() {
               and fill out forms. You choose what to share and when to take
               over.
             </p>
-            <LineButton href={release.url}>Download for Mac</LineButton>
+            <LineButton href={release.url} place="top">
+              Download for Mac
+            </LineButton>
             <small>{facts}</small>
           </div>
           <div className="art">
@@ -90,7 +93,7 @@ export default async function Home() {
 
         <section className="part" id="try">
           <div className="intro">
-            <h2>Give it a job, or open a link.</h2>
+            <h2>Say what’s next.</h2>
             <p>
               Skink works through the pages with you. When it’s ready to send
               something, it shows you what and waits for your answer.
@@ -114,8 +117,8 @@ export default async function Home() {
           <div>
             <h2>Choose how to run AI.</h2>
             <p>
-              You decide where your requests are processed, and you can switch
-              during a chat. Memory works when the AI runs on your Mac.
+              You decide where your requests go, and you can switch whenever you
+              like. Skink remembers what you tell it, whichever AI you use.
             </p>
           </div>
           <ul className="choices">
@@ -136,9 +139,9 @@ export default async function Home() {
               Skink is a pre-release, built in the open from Firefox’s source
               code. Know these before you install it.
             </p>
-            <a className="main" href={release.url}>
+            <LineButton href={release.url} place="bottom">
               Download for Mac
-            </a>
+            </LineButton>
             <small>{facts}</small>
           </div>
           <dl>
