@@ -23,10 +23,17 @@ export const viewport: Viewport = {
   colorScheme: "light",
 };
 
+// Vercel Web Analytics: counts visits, with no cookies. Vercel serves the script
+// itself, and only on the live site, so tests and previews aren't counted.
+const COUNT_VISITS = process.env.VERCEL_ENV === "production";
+
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        {children}
+        {COUNT_VISITS && <script defer src="/_vercel/insights/script.js" />}
+      </body>
     </html>
   );
 }
