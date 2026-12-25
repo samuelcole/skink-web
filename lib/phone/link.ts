@@ -368,7 +368,12 @@ export async function enter(
           const box = await channel.seal(JSON.stringify(message));
           await ask(host, "/say", { box }, token);
         })
-        .catch(end);
+        .catch((error) => {
+          // A visit that ran out is refused here, and its lines say why. They
+          // can come a little later.
+          if (error instanceof Refused) setTimeout(end, 2000);
+          else end();
+        });
     },
     close: end,
   };
