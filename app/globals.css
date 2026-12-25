@@ -1388,6 +1388,10 @@ footer nav {
     height: calc(100% + 8px);
   }
 
+  .rules li > span:last-child {
+    max-width: 9.5em;
+  }
+
   .talk {
     grid-area: 2 / 1;
     padding: 10px 16px 16px;
