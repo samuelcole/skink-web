@@ -36,6 +36,7 @@ import {
 import {
   type Chat,
   type Item,
+  isBusy,
   type Question,
   Skink,
   type State,
@@ -357,13 +358,18 @@ function Conversation({
   skink: Skink;
 }) {
   const end = useRef<HTMLDivElement>(null);
-  const { turns, question, status, loaded, unsent, sending, session, draft } =
-    chat;
+  const { turns, question, loaded, sending, session, draft } = chat;
   const length = turns.reduce(
     (sum, turn) => sum + turn.question.length + turn.answer.length,
     0,
   );
-  const busy = status === "running" || status === "queued";
+  const busy = isBusy(chat);
+  const unsent =
+    chat.early && busy
+      ? question
+        ? "Not sent yet. Answer Skink’s question first."
+        : "Not sent yet. Skink is still on your last message."
+      : chat.unsent;
   const step = busy ? turns.at(-1)?.step : null;
   // To the very end, so that nothing new is behind the reply. Someone who's
   // reading further up stays there, unless Skink asks something.

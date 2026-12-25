@@ -37,6 +37,8 @@ export interface Chat {
   draft: string;
   /** Why it wasn't sent. */
   unsent: string;
+  /** Send was pressed while Skink was still on the last message. */
+  early: boolean;
   sending: boolean;
 }
 
@@ -51,6 +53,7 @@ export interface State {
 interface Draft {
   draft: string;
   unsent: string;
+  early?: boolean;
   /** Sent, but the connection ended before the computer said it came. */
   unsure?: { words: string; before: number; rest: string };
 }
@@ -62,6 +65,9 @@ const record = (value: unknown): Json =>
   typeof value === "object" && value !== null && !Array.isArray(value)
     ? (value as Json)
     : {};
+/** Skink is on something in this task, so new words have to wait. */
+export const isBusy = ({ status, question }: Chat): boolean =>
+  question !== null || status === "running" || status === "queued";
 const textOf = (value: unknown): string =>
   typeof value === "string" ? value : "";
 
@@ -213,11 +219,16 @@ export class Skink {
     }
     if (message.method === "_skink/task") {
       const task = record(params.task);
-      return this.#setChat(session, ({ question }) => ({
+      this.#setChat(session, ({ question }) => ({
         status: textOf(task.status),
         // Answered here or on the computer.
         question: task.waiting ? question : null,
       }));
+      const { chat } = this.#state;
+      // They can go now, with another tap.
+      if (chat?.session === session && chat.early && !isBusy(chat))
+        this.write(session, chat.draft);
+      return;
     }
     if (message.method === "session/request_permission") {
       const options = Array.isArray(params.options)
@@ -285,8 +296,12 @@ export class Skink {
   }
 
   #kept = (session: string) => {
-    const { draft = "", unsent = "" } = this.#drafts.get(session) ?? {};
-    return { draft, unsent };
+    const {
+      draft = "",
+      unsent = "",
+      early = false,
+    } = this.#drafts.get(session) ?? {};
+    return { draft, unsent, early };
   };
   #keep(session: string, draft: Draft) {
     this.#drafts.set(session, draft);
@@ -314,6 +329,14 @@ export class Skink {
   async say(session: string) {
     const words = this.#kept(session).draft.trim();
     if (!words) return;
+    const { chat } = this.#state;
+    // The computer would turn them away. They stay where they were written.
+    if (chat?.session === session && isBusy(chat))
+      return this.#keep(session, {
+        draft: chat.draft,
+        unsent: "",
+        early: true,
+      });
     const before = this.#times(session, words);
     this.write(session, "");
     this.#setChat(session, () => ({ sending: true }));
