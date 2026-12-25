@@ -5,6 +5,11 @@ import { Mark } from "@/components/mark";
 import { getRelease, REPO_URL } from "@/lib/release";
 import coast from "./coast.webp";
 
+// Vercel Web Analytics: counts visits, with no cookies. Vercel serves the script
+// itself, and only on the live site, so tests and previews aren't counted. Only
+// here: the phone page's address has a pairing code in it.
+const COUNT_VISITS = process.env.VERCEL_ENV === "production";
+
 const MODELS = [
   {
     name: "On this Mac",
@@ -162,6 +167,7 @@ export default async function Home() {
           <a href={`${REPO_URL}/releases`}>All releases</a>
         </nav>
       </footer>
+      {COUNT_VISITS && <script defer src="/_vercel/insights/script.js" />}
     </div>
   );
 }
