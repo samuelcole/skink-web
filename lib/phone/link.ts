@@ -25,12 +25,17 @@ const CURVE = { name: "ECDSA", namedCurve: "P-256" };
 const SILENT_MS = 50_000;
 const ANSWER_MS = 15_000;
 
-/** Only names in someone's own Tailscale network, and this device itself, which
- * is for checks. A link can't point the page at any other place. */
+/** This browser can't keep the phone's key. */
+export class NoRoom extends Error {}
+
+// Set only in builds for checks, which stand in for the computer on this device.
+const CHECKS = process.env.NEXT_PUBLIC_PHONE_CHECKS === "1";
+
+/** Only names in a Tailscale network. */
 export function knownHost(host: string): boolean {
   return (
     /^([a-z0-9-]+\.){2}ts\.net(:\d{1,5})?$/.test(host) ||
-    /^127\.0\.0\.1:\d{1,5}$/.test(host)
+    (CHECKS && /^127\.0\.0\.1:\d{1,5}$/.test(host))
   );
 }
 
@@ -45,10 +50,6 @@ export function readInvitation(
     ? { host, code }
     : null;
 }
-
-/** What to call a computer: the first part of its name. */
-export const nameOf = (host: string): string =>
-  host.startsWith("127.") ? "this computer" : (host.split(".")[0] ?? host);
 
 const base = (host: string) =>
   `${host.startsWith("127.") ? "http" : "https"}://${host}`;
@@ -112,6 +113,12 @@ export async function pair(
   { host, code }: { host: string; code: string },
   name: string,
 ): Promise<Computer> {
+  // Before the code is used: it works only once.
+  try {
+    await store("readwrite", (all) => all.put(true, "room"));
+  } catch {
+    throw new NoRoom();
+  }
   const { privateKey, publicKey } = await crypto.subtle.generateKey(
     CURVE,
     false,
@@ -162,7 +169,8 @@ export async function enter(
   });
   if (!lines.ok || !lines.body) {
     clearTimeout(silent);
-    throw new Refused();
+    // Another tab of this phone may have come in meanwhile.
+    throw new Error("No lines");
   }
   const reader = lines.body.getReader();
   void (async () => {

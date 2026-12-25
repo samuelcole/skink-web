@@ -24,7 +24,7 @@ import {
 } from "@/lib/phone/ask";
 import {
   type Computer,
-  nameOf,
+  NoRoom,
   pair,
   Refused,
   readInvitation,
@@ -50,11 +50,12 @@ export function PhoneApp() {
 
   useEffect(() => {
     let gone = false;
-    const start = async () => {
+    const start = async (again: boolean) => {
       const invited = readInvitation(location.hash);
       // The code goes from the address, so it isn't kept in the history.
       if (location.hash) history.replaceState(null, "", location.pathname);
       if (invited) return setPlace({ at: "invited", ...invited });
+      if (again) return;
       const computer = await savedComputer().catch(() => undefined);
       if (!gone)
         setPlace(
@@ -63,8 +64,8 @@ export function PhoneApp() {
             : { at: "none" },
         );
     };
-    const invitedAgain = () => location.hash && void start();
-    void start();
+    const invitedAgain = () => location.hash && void start(true);
+    void start(false);
     window.addEventListener("hashchange", invitedAgain);
     return () => {
       gone = true;
@@ -126,14 +127,27 @@ function Pair({
   onPaired: (computer: Computer) => void;
 }) {
   const [state, setState] = useState<
-    "asking" | "pairing" | "refused" | "failed"
+    "asking" | "pairing" | "refused" | "noRoom" | "failed"
   >("asking");
+  const [now, setNow] = useState("");
+  useEffect(() => {
+    savedComputer().then(
+      (computer) => setNow(computer?.host ?? ""),
+      () => {},
+    );
+  }, []);
   const go = async () => {
     setState("pairing");
     try {
       onPaired(await pair({ host, code }, phoneName()));
     } catch (error) {
-      setState(error instanceof Refused ? "refused" : "failed");
+      setState(
+        error instanceof Refused
+          ? "refused"
+          : error instanceof NoRoom
+            ? "noRoom"
+            : "failed",
+      );
     }
   };
   if (state === "refused") {
@@ -144,10 +158,17 @@ function Pair({
       </Message>
     );
   }
-  const name = nameOf(host);
+  if (state === "noRoom") {
+    return (
+      <Message title="This browser can’t stay paired">
+        It may be private browsing. Open this in an ordinary window by pointing
+        your camera at the picture again.
+      </Message>
+    );
+  }
   return (
     <Message
-      title={`Pair this phone with Skink on ${name === "this computer" ? name : `“${name}”`}?`}
+      title={`Pair this phone with Skink on ${host}?`}
       action={
         <>
           <button
@@ -166,12 +187,16 @@ function Pair({
             {state === "failed" &&
               "Can’t reach that computer. Is Tailscale on, on this phone?"}
           </p>
-          <small>{host}</small>
         </>
       }
     >
-      You’ll see your tasks here, and can write to Skink. You can remove this
-      phone on the computer at any time.
+      {now && now !== host && (
+        <strong>
+          This phone is paired with {now} now. This one takes its place.{" "}
+        </strong>
+      )}
+      Only pair if that’s your computer. You’ll see your tasks here, and can
+      write to Skink. You can remove this phone on the computer at any time.
     </Message>
   );
 }
@@ -306,9 +331,9 @@ function Conversation({
   name: string;
   skink: Skink;
 }) {
-  const [text, setText] = useState("");
   const end = useRef<HTMLDivElement>(null);
-  const { turns, question, status, loaded, unsent, sending, session } = chat;
+  const { turns, question, status, loaded, unsent, sending, session, draft } =
+    chat;
   const length = turns.reduce(
     (sum, turn) => sum + turn.question.length + turn.answer.length,
     0,
@@ -321,12 +346,9 @@ function Conversation({
   }, [length, question, unsent]);
   const busy = status === "running" || status === "queued";
 
-  const send = async (event: FormEvent) => {
+  const send = (event: FormEvent) => {
     event.preventDefault();
-    const words = text.trim();
-    if (!words || sending) return;
-    setText("");
-    if (!(await skink.say(session, words))) setText((now) => now || words);
+    if (!sending) void skink.say(session);
   };
 
   return (
@@ -352,12 +374,12 @@ function Conversation({
           <Asked
             key={question.id}
             question={question}
-            answer={(yes) => skink.answer(yes)}
+            answer={(yes) => skink.answer(question.id, yes)}
           />
         )}
         <div ref={end} />
       </div>
-      <form className="phone-reply" onSubmit={(event) => void send(event)}>
+      <form className="phone-reply" onSubmit={send}>
         <p role="alert">{unsent}</p>
         <div>
           <textarea
@@ -365,16 +387,13 @@ function Conversation({
             placeholder="Reply"
             rows={1}
             maxLength={8000}
-            value={text}
-            onChange={(event) => {
-              setText(event.target.value);
-              if (unsent) skink.changed(session);
-            }}
+            value={draft}
+            onChange={(event) => skink.write(session, event.target.value)}
           />
           <button
             type="submit"
             aria-label="Send"
-            disabled={!text.trim() || sending}
+            disabled={!draft.trim() || sending}
           >
             <Spiral />
           </button>
@@ -475,7 +494,9 @@ function Asked({
   answer: (yes: boolean) => void;
 }) {
   const ask = readAsk(question.toolCall);
-  const here = ask && question.plain && !question.atTheComputer;
+  // Letters that can’t be seen, or turn others around, can’t be checked here.
+  const hidden = ask?.steps.some((step) => /[\p{Cf}\p{Co}]/u.test(step.text));
+  const here = ask && !hidden && question.plain && !question.atTheComputer;
   // A tap just as it appears was meant for something else.
   const [ready, setReady] = useState(false);
   useEffect(() => {

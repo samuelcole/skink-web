@@ -33,7 +33,9 @@ export interface Chat {
   status: string;
   turns: Turn[];
   question: Question | null;
-  /** Why what was typed wasn't sent. */
+  /** What's written and not sent. */
+  draft: string;
+  /** Why it wasn't sent. */
   unsent: string;
   sending: boolean;
 }
@@ -43,6 +45,13 @@ export interface State {
   way: "connecting" | "here" | "away" | "removed";
   items: Item[] | null;
   chat: Chat | null;
+}
+
+interface Draft {
+  draft: string;
+  unsent: string;
+  /** Sent, but the connection ended before the computer said it came. */
+  unsure?: { words: string; before: number; rest: string };
 }
 
 const LOOK_MS = 4000;
@@ -93,6 +102,8 @@ export class Skink {
   >();
   #serial = 0;
   #coming = 0;
+  #loading = 0;
+  #drafts = new Map<string, Draft>();
   #timer: ReturnType<typeof setInterval> | undefined;
 
   constructor(computer: Computer) {
@@ -119,19 +130,24 @@ export class Skink {
     if (this.#link) return;
     const coming = ++this.#coming;
     this.#set({ way: "connecting" });
+    let over = false;
     try {
       const link = await enter(
         this.#computer,
         (message) => coming === this.#coming && this.#got(message),
-        () => coming === this.#coming && this.#ended(),
+        () => {
+          over = true;
+          if (coming === this.#coming) this.#ended();
+        },
       );
-      if (coming !== this.#coming) return link.close();
+      if (over || coming !== this.#coming) return link.close();
       this.#link = link;
       this.#set({ way: "here" });
       this.#timer = setInterval(() => void this.#look(), LOOK_MS);
       await this.#look();
       // What was on show is read again: some of it may have been missed.
-      if (this.#state.chat) void this.#load(this.#state.chat.session);
+      if (this.#state.chat && coming === this.#coming)
+        this.#load(this.#state.chat.session);
     } catch (error) {
       if (coming === this.#coming)
         this.#set({ way: error instanceof Refused ? "removed" : "away" });
@@ -141,25 +157,33 @@ export class Skink {
   disconnect() {
     this.#coming++;
     const link = this.#link;
-    this.#ended();
+    this.#ended("connecting");
     link?.close();
   }
 
-  #ended() {
+  #ended(way: State["way"] = "away") {
     clearInterval(this.#timer);
     this.#link = null;
     for (const { failed } of this.#waiting.values()) failed({});
     this.#waiting.clear();
-    this.#set({ way: "away" });
+    if (this.#state.way !== "removed") this.#set({ way });
   }
 
+  #request(
+    method: string,
+    params: Json,
+    done: (result: Json) => void,
+    failed: (error: Json) => void,
+  ) {
+    if (!this.#link) return failed({});
+    const id = `phone-${++this.#serial}`;
+    this.#waiting.set(id, { done, failed });
+    this.#link.send({ jsonrpc: "2.0", id, method, params });
+  }
   #ask(method: string, params: Json): Promise<Json> {
-    return new Promise((done, failed) => {
-      if (!this.#link) return failed({});
-      const id = `phone-${++this.#serial}`;
-      this.#waiting.set(id, { done, failed });
-      this.#link.send({ jsonrpc: "2.0", id, method, params });
-    });
+    return new Promise((done, failed) =>
+      this.#request(method, params, done, failed),
+    );
   }
 
   async #look() {
@@ -210,18 +234,23 @@ export class Skink {
     else waiting.done(record(message.result));
   }
 
-  async #load(session: string) {
-    this.#setChat(session, () => ({
-      turns: [],
-      question: null,
-      loaded: false,
-    }));
-    try {
-      await this.#ask("session/load", { sessionId: session });
+  // Everything is read again. Until the last reading asked for has begun, what
+  // comes may be from one before it, so each that ends starts it over.
+  #load(session: string) {
+    const loading = ++this.#loading;
+    const afresh = () =>
+      this.#setChat(session, () => ({
+        turns: [],
+        question: null,
+        loaded: false,
+      }));
+    afresh();
+    const over = () => {
+      if (loading !== this.#loading) return afresh();
       this.#setChat(session, () => ({ loaded: true }));
-    } catch {
-      this.#setChat(session, () => ({ loaded: true }));
-    }
+      this.#settle(session);
+    };
+    this.#request("session/load", { sessionId: session }, over, over);
   }
 
   show(session: string) {
@@ -232,11 +261,11 @@ export class Skink {
         status: "",
         turns: [],
         question: null,
-        unsent: "",
         sending: false,
+        ...this.#kept(session),
       },
     });
-    void this.#load(session);
+    this.#load(session);
   }
 
   back() {
@@ -247,37 +276,65 @@ export class Skink {
     void this.#look();
   }
 
-  /** Resolves to whether it was sent. The words stay in the box if not. */
-  async say(session: string, text: string): Promise<boolean> {
-    this.#setChat(session, () => ({ unsent: "", sending: true }));
+  #kept = (session: string) => {
+    const { draft = "", unsent = "" } = this.#drafts.get(session) ?? {};
+    return { draft, unsent };
+  };
+  #keep(session: string, draft: Draft) {
+    this.#drafts.set(session, draft);
+    this.#setChat(session, () => this.#kept(session));
+  }
+
+  /** What's written and not sent, which stays with its task. */
+  write(session: string, draft: string) {
+    this.#keep(session, { draft, unsent: "" });
+  }
+
+  #times(session: string, words: string): number {
+    const { chat } = this.#state;
+    if (chat?.session !== session) return 0;
+    return chat.turns.filter((turn) => turn.question === words).length;
+  }
+
+  /** Words nobody answered for came after all, if they're in the task now. */
+  #settle(session: string) {
+    const { unsure } = this.#drafts.get(session) ?? {};
+    if (unsure && this.#times(session, unsure.words) > unsure.before)
+      this.#keep(session, { draft: unsure.rest, unsent: "" });
+  }
+
+  async say(session: string) {
+    const words = this.#kept(session).draft.trim();
+    if (!words) return;
+    const before = this.#times(session, words);
+    this.write(session, "");
+    this.#setChat(session, () => ({ sending: true }));
     try {
       await this.#ask("session/prompt", {
         sessionId: session,
-        prompt: [{ type: "text", text }],
+        prompt: [{ type: "text", text: words }],
       });
-      return true;
     } catch (error) {
       const why = textOf(record((error as Json).data).message);
-      this.#setChat(session, () => ({
+      const rest = this.#kept(session).draft;
+      this.#keep(session, {
+        draft: rest ? `${words}\n${rest}` : words,
         unsent: why || "This may not have been sent. Check on your computer.",
-      }));
-      return false;
+        unsure: why ? undefined : { words, before, rest },
+      });
     } finally {
       this.#setChat(session, () => ({ sending: false }));
     }
   }
 
-  /** The words that weren't sent are being changed. */
-  changed(session: string) {
-    this.#setChat(session, () => ({ unsent: "" }));
-  }
-
-  answer(yes: boolean) {
+  /** `id`: the question that was read. */
+  answer(id: Question["id"], yes: boolean) {
     const { chat } = this.#state;
     const question = chat?.question;
     const optionId = yes ? "allow" : "deny";
-    if (!chat || !question?.plain || question.atTheComputer) return;
-    this.#link?.send({
+    if (!chat || !this.#link || question?.id !== id) return;
+    if (!question.plain || question.atTheComputer) return;
+    this.#link.send({
       jsonrpc: "2.0",
       id: question.id,
       result: { outcome: { outcome: "selected", optionId } },
