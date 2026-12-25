@@ -24,10 +24,13 @@ import {
 } from "@/lib/phone/ask";
 import {
   type Computer,
+  type Invitation,
+  keepTo,
   NoRoom,
   pair,
   Refused,
   readInvitation,
+  Stranger,
   savedComputer,
 } from "@/lib/phone/link";
 import {
@@ -42,7 +45,7 @@ import { Spiral } from "./spiral";
 type Place =
   | { at: "start" }
   | { at: "none" }
-  | { at: "invited"; host: string; code: string }
+  | ({ at: "invited" } & Invitation)
   | { at: "paired"; skink: Skink };
 
 export function PhoneApp() {
@@ -52,6 +55,8 @@ export function PhoneApp() {
     let gone = false;
     const start = async (again: boolean) => {
       const invited = readInvitation(location.hash);
+      // Kept to one computer, this page can't pair with another.
+      if (invited && !keepTo(invited.host)) return location.reload();
       // The code goes from the address, so it isn't kept in the history.
       if (location.hash) history.replaceState(null, "", location.pathname);
       if (invited) return setPlace({ at: "invited", ...invited });
@@ -120,14 +125,13 @@ const phoneName = () =>
 function Pair({
   host,
   code,
+  print,
   onPaired,
-}: {
-  host: string;
-  code: string;
+}: Invitation & {
   onPaired: (computer: Computer) => void;
 }) {
   const [state, setState] = useState<
-    "asking" | "pairing" | "refused" | "noRoom" | "failed"
+    "asking" | "pairing" | "refused" | "noRoom" | "stranger" | "failed"
   >("asking");
   const [now, setNow] = useState("");
   useEffect(() => {
@@ -139,14 +143,16 @@ function Pair({
   const go = async () => {
     setState("pairing");
     try {
-      onPaired(await pair({ host, code }, phoneName()));
+      onPaired(await pair({ host, code, print }, phoneName()));
     } catch (error) {
       setState(
         error instanceof Refused
           ? "refused"
           : error instanceof NoRoom
             ? "noRoom"
-            : "failed",
+            : error instanceof Stranger
+              ? "stranger"
+              : "failed",
       );
     }
   };
@@ -158,6 +164,7 @@ function Pair({
       </Message>
     );
   }
+  if (state === "stranger") return <NotSkink />;
   if (state === "noRoom") {
     return (
       <Message title="This browser can’t stay paired">
@@ -196,7 +203,18 @@ function Pair({
         </strong>
       )}
       Only pair if that’s your computer. You’ll see your tasks here, and can
-      write to Skink. You can remove this phone on the computer at any time.
+      write to Skink. So can anyone who has this phone unlocked, until you
+      remove it on the computer.
+    </Message>
+  );
+}
+
+/** Nothing was sent to it. */
+function NotSkink({ action }: { action?: ReactNode }) {
+  return (
+    <Message title="That isn’t your Skink" action={action}>
+      Something else answered in its place, so nothing was sent to it. Open
+      Skink on your computer. If it is open, choose Add a phone there again.
     </Message>
   );
 }
@@ -231,20 +249,27 @@ function Paired({ skink }: { skink: Skink }) {
       </Message>
     );
   }
+  const again = (words: string) => (
+    <button
+      type="button"
+      className="phone-main"
+      onClick={() => void skink.connect()}
+    >
+      {words}
+    </button>
+  );
+  if (state.way === "stranger") return <NotSkink action={again("Try again")} />;
+  if (state.way === "quiet") {
+    return (
+      <Message title="Still there?" action={again("Go on")}>
+        You didn’t do anything here for 15 minutes, so this phone let go of your
+        computer.
+      </Message>
+    );
+  }
   if (state.way === "away") {
     return (
-      <Message
-        title="Can’t reach Skink"
-        action={
-          <button
-            type="button"
-            className="phone-main"
-            onClick={() => void skink.connect()}
-          >
-            Try again
-          </button>
-        }
-      >
+      <Message title="Can’t reach Skink" action={again("Try again")}>
         Your computer may be asleep, or Skink isn’t open there. Your tasks are
         still on the computer.
       </Message>

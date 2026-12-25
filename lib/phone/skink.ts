@@ -1,7 +1,7 @@
 // What this phone knows of the list and the conversation on show. All of it
 // comes from the computer and is gone when the page is closed.
 
-import { type Computer, enter, type Link, Refused } from "./link";
+import { type Computer, enter, type Link, Refused, Stranger } from "./link";
 
 export interface Item {
   identifier: string;
@@ -41,8 +41,9 @@ export interface Chat {
 }
 
 export interface State {
-  /** "removed": the computer doesn't know this phone. */
-  way: "connecting" | "here" | "away" | "removed";
+  /** "removed": the computer doesn't know this phone. "stranger": something
+   * else answered in its place. "quiet": nobody did anything for a while. */
+  way: "connecting" | "here" | "away" | "removed" | "stranger" | "quiet";
   items: Item[] | null;
   chat: Chat | null;
 }
@@ -135,9 +136,9 @@ export class Skink {
       const link = await enter(
         this.#computer,
         (message) => coming === this.#coming && this.#got(message),
-        () => {
+        (quiet) => {
           over = true;
-          if (coming === this.#coming) this.#ended();
+          if (coming === this.#coming) this.#ended(quiet ? "quiet" : "away");
         },
       );
       if (over || coming !== this.#coming) return link.close();
@@ -150,7 +151,14 @@ export class Skink {
         this.#load(this.#state.chat.session);
     } catch (error) {
       if (coming === this.#coming)
-        this.#set({ way: error instanceof Refused ? "removed" : "away" });
+        this.#set({
+          way:
+            error instanceof Refused
+              ? "removed"
+              : error instanceof Stranger
+                ? "stranger"
+                : "away",
+        });
     }
   }
 

@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { connection } from "next/server";
 import { PhoneApp } from "@/components/phone/phone-app";
 import "./phone.css";
 
@@ -22,6 +23,7 @@ export const viewport: Viewport = {
 
 /** The page is empty as it comes from here. What it shows is between the phone
  * and the computer: this site never gets it. */
-export default function Phone() {
+export default async function Phone() {
+  await connection(); // its scripts carry a number made for each visit: proxy.ts
   return <PhoneApp />;
 }
