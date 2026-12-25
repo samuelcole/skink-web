@@ -1391,6 +1391,7 @@ footer nav {
   .talk {
     grid-area: 2 / 1;
     padding: 10px 16px 16px;
+    overflow-y: auto;
   }
 
   .nextBox {

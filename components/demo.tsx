@@ -195,9 +195,12 @@ export function Demo({ download }: { download: string }) {
 
   // Use the page while Skink has it, and it's yours.
   function take() {
-    if (open && (has || stage === "denied")) {
-      setWork((work) => move(work, open, "yours"));
-    }
+    if (!open) return;
+    // Skink can have finished since this was drawn.
+    setWork((work) => {
+      const now = work.stages[open];
+      return holds(now) || now === "denied" ? move(work, open, "yours") : work;
+    });
   }
 
   function undo(id: Id) {
@@ -399,13 +402,13 @@ export function Demo({ download }: { download: string }) {
               {open === "pottery" && stage === "answer" && (
                 <section className="wants" aria-labelledby="wants">
                   {steps.length === 1 ? (
-                    <p id="wants">
+                    <p id="wants" role="alert">
                       Skink wants to {steps[0][0].toLowerCase()}
                       {steps[0].slice(1)} on {TASKS[open].site}.
                     </p>
                   ) : (
                     <>
-                      <p id="wants">
+                      <p id="wants" role="alert">
                         Skink wants to do {steps.length} things on{" "}
                         {TASKS[open].site}
                       </p>
