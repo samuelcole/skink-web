@@ -338,13 +338,31 @@ function Conversation({
     (sum, turn) => sum + turn.question.length + turn.answer.length,
     0,
   );
-  // To the very end, so that nothing new is behind the reply.
+  const busy = status === "running" || status === "queued";
+  const step = busy ? turns.at(-1)?.step : null;
+  // To the very end, so that nothing new is behind the reply. Someone who's
+  // reading further up stays there, unless Skink asks something.
+  const follows = useRef(true);
+  const asked = question?.id;
   // biome-ignore lint/correctness/useExhaustiveDependencies: it follows what's added
   useEffect(() => {
     const page = end.current?.closest("main");
-    page?.scrollTo({ top: page.scrollHeight });
-  }, [length, question, unsent]);
-  const busy = status === "running" || status === "queued";
+    if (page && follows.current) page.scrollTo({ top: page.scrollHeight });
+  }, [length, step, unsent]);
+  useEffect(() => {
+    const page = end.current?.closest("main");
+    if (page && asked !== undefined) page.scrollTo({ top: page.scrollHeight });
+  }, [asked]);
+  useEffect(() => {
+    const page = end.current?.closest("main");
+    if (!page) return;
+    const look = () => {
+      follows.current =
+        page.scrollHeight - page.scrollTop - page.clientHeight < 60;
+    };
+    page.addEventListener("scroll", look, { passive: true });
+    return () => page.removeEventListener("scroll", look);
+  }, []);
 
   const send = (event: FormEvent) => {
     event.preventDefault();
