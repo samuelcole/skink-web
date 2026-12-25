@@ -284,3 +284,15 @@
   height: 24px;
   fill: var(--ink);
 }
+
+.phone-step {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.phone-step button {
+  flex: none;
+  margin-inline-end: -12px;
+}

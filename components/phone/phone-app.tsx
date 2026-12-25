@@ -366,7 +366,12 @@ function Conversation({
             <h2>{turn.question}</h2>
             <Answer text={turn.answer.trim()} />
             {busy && !question && index === turns.length - 1 && (
-              <p className="phone-step">{turn.step || "Starting…"}</p>
+              <div className="phone-step">
+                <p>{turn.step || "Starting…"}</p>
+                <button type="button" onClick={() => skink.stop(session)}>
+                  Stop
+                </button>
+              </div>
             )}
           </article>
         ))}

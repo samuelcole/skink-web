@@ -327,6 +327,14 @@ export class Skink {
     }
   }
 
+  stop(session: string) {
+    this.#link?.send({
+      jsonrpc: "2.0",
+      method: "session/cancel",
+      params: { sessionId: session },
+    });
+  }
+
   /** `id`: the question that was read. */
   answer(id: Question["id"], yes: boolean) {
     const { chat } = this.#state;
