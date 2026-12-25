@@ -10,7 +10,7 @@ const MODELS = [
     name: "Otari",
     needs: "Choose a server and sign in · No model download",
     detail:
-      "Your questions, pages and what Skink remembers go to the server you choose.",
+      "A service that runs AIs online. Your questions, pages and what Skink remembers go to the server you choose.",
   },
   {
     name: "On this Mac",
@@ -49,8 +49,12 @@ const LIMITS = [
 const RULES = [
   { name: "Read the page", answer: "Does it" },
   { name: "Click and type", answer: "Asks first", asks: true },
-  { name: "Pay, post, send or delete", answer: "Always asks", asks: true },
-  { name: "Passwords and card numbers", answer: "Yours to type" },
+  {
+    name: "What it sees as paying, posting, sending or deleting",
+    answer: "Asks separately",
+    asks: true,
+  },
+  { name: "Password and card boxes it recognizes", answer: "Yours to type" },
 ];
 
 export default async function Home() {
@@ -77,9 +81,9 @@ export default async function Home() {
             <Mark size={62} />
             <h1>Meet Skink.</h1>
             <p>
-              Tell Skink what you want to do on the web. It can compare options
-              and fill out forms. You choose what to share and when to take
-              over.
+              Skink is a web browser with an AI built in. Tell it what you want
+              to do. It can compare options and fill out forms. You choose which
+              AI it uses, and when to take over.
             </p>
             <LineButton href={release.url} place="top">
               Download for Mac
@@ -102,8 +106,8 @@ export default async function Home() {
           <div className="intro">
             <h2>Say what’s next.</h2>
             <p>
-              Skink works through the pages with you. When it’s ready to send
-              something, it shows you what and waits for your answer.
+              Skink works through the pages with you. Before it presses or types
+              anything, it shows you what and waits for your answer.
             </p>
           </div>
           <Demo download={release.url} />

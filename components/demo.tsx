@@ -11,10 +11,20 @@ import { Library, Pasta, Seeds, Walden } from "./pages";
 
 type Id = "pottery" | "library" | "seeds" | "walden" | "pasta";
 
-/** new: not started. look: Skink has the page. answer: it waits for a yes.
- * act: it fills in the form. denied: the person said no. yours: the person has
- * the page, until they hand it back. done: answered. */
-type Stage = "new" | "look" | "answer" | "act" | "denied" | "yours" | "done";
+/** new: not started. wait: for its turn, because Skink works on one task at a
+ * time. look: Skink has the page. answer: it waits for a yes. fill: it fills in
+ * the form. send: it presses Reserve. denied: the person said no. yours: the
+ * person has the page, until they hand it back. done: answered. */
+type Stage =
+  | "new"
+  | "wait"
+  | "look"
+  | "answer"
+  | "fill"
+  | "send"
+  | "denied"
+  | "yours"
+  | "done";
 
 const TASKS: Record<Id, { name: string; site: string; path: string }> = {
   pottery: {
@@ -47,25 +57,58 @@ const TASKS: Record<Id, { name: string; site: string; path: string }> = {
 const RELICS = "What does he mean by “relics”?";
 const ASKED = { name: "Robin", seats: "2" };
 
-const START: Record<Id, Stage> = {
-  pottery: "new",
-  library: "done",
-  seeds: "done",
-  walden: "new",
-  pasta: "new",
+/** Every task's stage, the ones waiting for their turn, in order, and the ones
+ * whose page is open. */
+type Work = { stages: Record<Id, Stage>; line: Id[]; opened: Id[] };
+
+const START: Work = {
+  stages: {
+    pottery: "new",
+    library: "done",
+    seeds: "done",
+    walden: "new",
+    pasta: "new",
+  },
+  line: [],
+  opened: ["library", "seeds", "walden"],
 };
 
-const works = (stage: Stage) => stage === "look" || stage === "act";
+const works = (stage: Stage) =>
+  stage === "look" || stage === "fill" || stage === "send";
+/** A question keeps the other tasks waiting too, as in the app. */
+const holds = (stage: Stage) => works(stage) || stage === "answer";
+
+function move({ stages, line, opened }: Work, id: Id, to: Stage): Work {
+  const all = { ...stages, [id]: to };
+  const waiting = line.filter((one) => one !== id);
+  if (to === "look") {
+    all[id] = "wait";
+    waiting.push(id);
+  }
+  if (Object.values(all).some(holds)) {
+    return { stages: all, line: waiting, opened };
+  }
+  // Skink is free, so the first in line has its turn.
+  const next = waiting.shift();
+  if (next) all[next] = "look";
+  return {
+    stages: all,
+    line: waiting,
+    opened: next ? [...opened, next] : opened,
+  };
+}
 
 function status(id: Id, stage: Stage): string | null {
   if (stage === "answer") return "Needs your answer";
-  if (stage === "act") return "Filling in the form";
+  if (stage === "wait") return "Waiting for its turn…";
+  if (stage === "fill") return "Filling in the form";
+  if (stage === "send") return "Sending the form";
   return stage === "look" ? `Reading ${TASKS[id].site}` : null;
 }
 
 export function Demo({ download }: { download: string }) {
   const [open, setOpen] = useState<Id | null>(null);
-  const [stages, setStages] = useState(START);
+  const [{ stages, opened }, setWork] = useState(START);
   const [completed, setCompleted] = useState<Id[]>([]);
   const [name, setName] = useState("");
   const [seats, setSeats] = useState("");
@@ -78,24 +121,28 @@ export function Demo({ download }: { download: string }) {
   }
 
   function go(id: Id, stage: Stage) {
-    setStages((all) => ({ ...all, [id]: stage }));
+    setWork((work) => move(work, id, stage));
     show(id);
   }
 
-  // Skink goes on with a task whichever one is open.
+  // Skink goes on with its task whichever one is open.
   const { pottery, walden, pasta } = stages;
   useEffect(() => {
     const next = (stage: Stage) =>
-      setStages((all) => ({ ...all, pottery: stage }));
+      setWork((work) => move(work, "pottery", stage));
     if (pottery === "look") {
       const timer = setTimeout(() => next("answer"), 3200);
       return () => clearTimeout(timer);
     }
-    if (pottery !== "act") return;
+    if (pottery === "send") {
+      const timer = setTimeout(() => next("done"), 1100);
+      return () => clearTimeout(timer);
+    }
+    if (pottery !== "fill") return;
     const timers = [
       setTimeout(() => setName((now) => now.trim() || ASKED.name), 700),
       setTimeout(() => setSeats(ASKED.seats), 1500),
-      setTimeout(() => next("done"), 2600),
+      setTimeout(() => next("answer"), 2300),
     ];
     return () => timers.forEach(clearTimeout);
   }, [pottery]);
@@ -103,7 +150,7 @@ export function Demo({ download }: { download: string }) {
   useEffect(() => {
     if (walden !== "look") return;
     const timer = setTimeout(
-      () => setStages((all) => ({ ...all, walden: "done" })),
+      () => setWork((work) => move(work, "walden", "done")),
       2600,
     );
     return () => clearTimeout(timer);
@@ -112,7 +159,7 @@ export function Demo({ download }: { download: string }) {
   useEffect(() => {
     if (pasta !== "look") return;
     const timer = setTimeout(
-      () => setStages((all) => ({ ...all, pasta: "done" })),
+      () => setWork((work) => move(work, "pasta", "done")),
       3200,
     );
     return () => clearTimeout(timer);
@@ -134,7 +181,7 @@ export function Demo({ download }: { download: string }) {
   }, [started]);
 
   function restart() {
-    setStages(START);
+    setWork(START);
     setCompleted([]);
     setName("");
     setSeats("");
@@ -149,7 +196,7 @@ export function Demo({ download }: { download: string }) {
   // Use the page while Skink has it, and it's yours.
   function take() {
     if (open && (has || stage === "denied")) {
-      setStages((all) => ({ ...all, [open]: "yours" }));
+      setWork((work) => move(work, open, "yours"));
     }
   }
 
@@ -160,14 +207,18 @@ export function Demo({ download }: { download: string }) {
 
   const stage = open ? stages[open] : "new";
   const finished = open && stage === "done" && !completed.includes(open);
-  const has = works(stage) || stage === "answer";
+  const has = holds(stage);
+  // Skink opens a page when the task's turn comes.
+  const unopened = open && stage === "wait" && !opened.includes(open);
   const mine = stage === "yours" || stage === "denied";
-  // Only what's left to do: the person may have filled some of it in.
+  // Only what's left to do: the person may have filled some of it in. Small
+  // steps can share a question. Sending the form always has its own.
   const steps = [
     !name.trim() && `Type “${ASKED.name}” in “Name”`,
     seats !== ASKED.seats && "Press “2 seats” under “Seats”",
-    "Press “Reserve, pay at the studio”",
   ].filter((step) => step !== false);
+  const sends = steps.length === 0;
+  if (sends) steps.push("Press “Reserve, pay at the studio”");
   const pages: Record<Id, ReactNode> = {
     pottery:
       pottery === "done" ? (
@@ -300,8 +351,14 @@ export function Demo({ download }: { download: string }) {
           <>
             {list}
             <p className="where">
-              {TASKS[open].site}
-              <span>{TASKS[open].path}</span>
+              {unopened ? (
+                "\u00a0"
+              ) : (
+                <>
+                  {TASKS[open].site}
+                  <span>{TASKS[open].path}</span>
+                </>
+              )}
             </p>
             <div
               className={`page${has ? " has" : ""}`}
@@ -314,7 +371,7 @@ export function Demo({ download }: { download: string }) {
                 if (types && !event.metaKey && !event.ctrlKey) take();
               }}
             >
-              {pages[open]}
+              {unopened ? <div /> : pages[open]}
               <Border tail={12} steps={40} />
             </div>
             <div className="talk">
@@ -341,27 +398,31 @@ export function Demo({ download }: { download: string }) {
               </div>
               {open === "pottery" && stage === "answer" && (
                 <section className="wants" aria-labelledby="wants">
-                  <p id="wants">
-                    Skink wants to do {steps.length}{" "}
-                    {steps.length === 1 ? "thing" : "things"} on{" "}
-                    {TASKS[open].site}
-                  </p>
-                  <ol>
-                    {steps.map((step) => (
-                      <li key={step}>{step}</li>
-                    ))}
-                  </ol>
-                  <p className="did">This sends a form.</p>
+                  {steps.length === 1 ? (
+                    <p id="wants">
+                      Skink wants to {steps[0][0].toLowerCase()}
+                      {steps[0].slice(1)} on {TASKS[open].site}.
+                    </p>
+                  ) : (
+                    <>
+                      <p id="wants">
+                        Skink wants to do {steps.length} things on{" "}
+                        {TASKS[open].site}
+                      </p>
+                      <ol>
+                        {steps.map((step) => (
+                          <li key={step}>{step}</li>
+                        ))}
+                      </ol>
+                    </>
+                  )}
+                  {sends && <p className="sends">This sends a form.</p>}
                   <button
                     type="button"
                     className="go"
-                    onClick={() => go("pottery", "act")}
+                    onClick={() => go("pottery", sends ? "send" : "fill")}
                   >
-                    {steps.length === 1
-                      ? "Allow"
-                      : steps.length === 2
-                        ? "Allow both"
-                        : "Allow all 3"}
+                    {steps.length === 1 ? "Allow once" : "Allow both"}
                   </button>
                   <button
                     type="button"
@@ -436,7 +497,11 @@ function Said({ id, stage }: { id: Id; stage: Stage }) {
             a case, but anyone can carry a sentence around.
           </p>
         ) : (
-          stage === "look" && <p className="did">Reading the page</p>
+          (stage === "wait" || stage === "look") && (
+            <p className="did">
+              {stage === "wait" ? "Waiting for its turn…" : "Reading the page"}
+            </p>
+          )
         )}
       </>
     );
@@ -451,7 +516,9 @@ function Said({ id, stage }: { id: Id; stage: Stage }) {
       {id === "pottery" && stage === "done" && (
         <p>Booked. You pay at the studio.</p>
       )}
-      <p className="did">Opened {site}</p>
+      <p className="did">
+        {stage === "wait" ? "Waiting for its turn…" : `Opened ${site}`}
+      </p>
       {stage === "denied" && <p>Nothing was sent.</p>}
     </>
   );

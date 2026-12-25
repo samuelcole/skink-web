@@ -429,6 +429,7 @@ nav a:hover {
 }
 
 .rules li > span:last-child {
+  flex: none;
   text-align: right;
 }
 
@@ -727,6 +728,11 @@ nav a:hover {
   gap: 3px;
   margin: 8px 0;
   padding-left: 18px;
+}
+
+.wants .sends {
+  margin-top: 8px;
+  font-weight: 600;
 }
 
 .wants .go {

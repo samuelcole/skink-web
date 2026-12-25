@@ -6,4 +6,4 @@ export const SITE_URL =
 
 export const TITLE = "Skink for Mac";
 export const DESCRIPTION =
-  "Tell Skink what you want to do on the web. It can compare options and fill out forms. You choose what to share and when to take over.";
+  "Skink is a web browser with an AI built in. Tell it what you want to do. It can compare options and fill out forms. You choose which AI it uses, and when to take over.";
