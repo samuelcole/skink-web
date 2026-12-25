@@ -102,7 +102,7 @@ function status(id: Id, stage: Stage): string | null {
   if (stage === "answer") return "Needs your answer";
   if (stage === "wait") return "Waiting for its turn…";
   if (stage === "fill") return "Filling in the form";
-  if (stage === "send") return "Sending the form";
+  if (stage === "send") return "Clicking “Reserve, pay at the studio”";
   return stage === "look" ? `Reading ${TASKS[id].site}` : null;
 }
 

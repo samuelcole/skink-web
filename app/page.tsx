@@ -41,7 +41,8 @@ const LIMITS = [
   },
   {
     name: "Chats are saved unencrypted",
-    detail: "They stay in a folder on your Mac. You can delete any of them.",
+    detail:
+      "They stay in a folder on your Mac. You can delete any of them, but Skink keeps what it remembered.",
   },
 ];
 
@@ -50,8 +51,8 @@ const RULES = [
   { name: "Read the page", answer: "Does it" },
   { name: "Click and type", answer: "Asks first", asks: true },
   {
-    name: "What it sees as paying, posting, sending or deleting",
-    answer: "Asks separately",
+    name: "Paying, posting, sending or deleting",
+    answer: "Asks separately when it can tell",
     asks: true,
   },
   { name: "Password and card boxes it recognizes", answer: "Yours to type" },
@@ -107,7 +108,7 @@ export default async function Home() {
             <h2>Say what’s next.</h2>
             <p>
               Skink works through the pages with you. Before it presses or types
-              anything, it shows you what and waits for your answer.
+              on a page, it shows you what and waits for your answer.
             </p>
           </div>
           <Demo download={release.url} />

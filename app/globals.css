@@ -430,6 +430,7 @@ nav a:hover {
 
 .rules li > span:last-child {
   flex: none;
+  max-width: 60%;
   text-align: right;
 }
 
