@@ -425,7 +425,7 @@ export function Demo({ download }: { download: string }) {
                     className="go"
                     onClick={() => go("pottery", sends ? "send" : "fill")}
                   >
-                    {steps.length === 1 ? "Allow once" : "Allow both"}
+                    {steps.length === 1 ? "Allow once" : "Allow all 2"}
                   </button>
                   <button
                     type="button"
