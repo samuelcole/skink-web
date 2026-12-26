@@ -7,20 +7,23 @@ import coast from "./coast.webp";
 
 const MODELS = [
   {
-    name: "Otari",
-    needs: "Choose a server and sign in · No model download",
+    name: "Otari · Online",
+    intro:
+      "Otari is a service from Mozilla AI that connects Skink to AI models.",
+    needs: "Sign in with an Otari account. You may need credit.",
     detail:
-      "A service that runs AIs online. Your questions, pages and what Skink remembers go to the server you choose.",
+      "Otari and its AI provider get your questions, page content and relevant memories.",
   },
   {
     name: "On this Mac",
-    needs: "5.4 GB download · Needs 16 GB of memory or more",
-    detail: "Skink’s AI runs on your Mac, not on a server.",
+    needs:
+      "No account needed. About 5.4 GB to download in all. We recommend 16 GB of RAM.",
+    detail: "The AI reads your questions, pages and memories on your Mac.",
   },
   {
-    name: "ChatGPT",
-    needs: "Sign in through your browser · Uses your ChatGPT plan",
-    detail: "Your questions, pages and what Skink remembers go to OpenAI.",
+    name: "ChatGPT · Online",
+    needs: "Sign in with a ChatGPT plan that allows access from Skink.",
+    detail: "OpenAI gets your questions, page content and relevant memories.",
   },
 ];
 
@@ -134,16 +137,23 @@ export default async function Home() {
 
         <section className="part window sheet" id="models">
           <div>
-            <h2>Choose how to run AI.</h2>
+            <h2>Where should Skink’s AI run?</h2>
+            <p>You can switch during a chat.</p>
             <p>
-              You decide where your requests go, and you can switch whenever you
-              like. Skink remembers what you tell it, whichever AI you use.
+              Skink can read any page you open. Search words go to a search
+              service.
             </p>
+            <p>
+              All three download about 360 MB for memory. Only “On this Mac”
+              downloads the AI model.
+            </p>
+            <p>Otari also works with EU and custom servers.</p>
           </div>
           <ul className="choices">
-            {MODELS.map(({ name, needs, detail }) => (
+            {MODELS.map(({ name, intro, needs, detail }) => (
               <li key={name}>
                 <h3>{name}</h3>
+                {intro && <p>{intro}</p>}
                 <p>{detail}</p>
                 <small>{needs}</small>
               </li>
