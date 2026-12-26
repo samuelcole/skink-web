@@ -59,20 +59,18 @@ function Pot() {
 export function CoveClay({
   name,
   seats,
-  inert,
   onName,
   onSeats,
   onReserve,
 }: {
   name: string;
   seats: string;
-  inert: boolean;
   onName: (name: string) => void;
   onSeats: (seats: string) => void;
   onReserve: () => void;
 }) {
   return (
-    <div className="cove" inert={inert}>
+    <div className="cove">
       <div className="covePanel">
         <Name />
         <p>

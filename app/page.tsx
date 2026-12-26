@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { Demo } from "@/components/demo";
-import { Levels } from "@/components/levels";
+import { LineButton } from "@/components/line-button";
 import { Mark } from "@/components/mark";
 import { getRelease, REPO_URL } from "@/lib/release";
 import coast from "./coast.webp";
@@ -44,8 +44,21 @@ const LIMITS = [
   },
   {
     name: "Chats are saved unencrypted",
-    detail: "They stay in a folder on your Mac. You can delete any of them.",
+    detail:
+      "They stay in a folder on your Mac. You can delete any of them, but Skink keeps what it remembered.",
   },
+];
+
+// What this release does. It has no setting for how far Skink may go.
+const RULES = [
+  { name: "Read the page", answer: "Does it" },
+  { name: "Click and type", answer: "Asks first", asks: true },
+  {
+    name: "Paying, posting, sending or deleting",
+    answer: "Asks separately when it can tell",
+    asks: true,
+  },
+  { name: "Password and card boxes it recognizes", answer: "Yours to type" },
 ];
 
 export default async function Home() {
@@ -72,13 +85,13 @@ export default async function Home() {
             <Mark size={62} />
             <h1>Meet Skink.</h1>
             <p>
-              Tell Skink what you want to do on the web. It can compare options
-              and fill out forms. You choose what to share and when to take
-              over.
+              Skink is a web browser with an AI built in. Tell it what you want
+              to do. It can compare options and fill out forms. You choose which
+              AI it uses, and when to take over.
             </p>
-            <a className="main" href={release.url}>
+            <LineButton href={release.url} place="top">
               Download for Mac
-            </a>
+            </LineButton>
             <small>{facts}</small>
           </div>
           <div className="art">
@@ -95,24 +108,31 @@ export default async function Home() {
 
         <section className="part" id="try">
           <div className="intro">
-            <h2>Give it a job, or open a link.</h2>
+            <h2>Say what’s next.</h2>
             <p>
-              Skink works through the pages with you. When it’s ready to send
-              something, it shows you what and waits for your answer.
+              Skink works through the pages with you. Before it presses or types
+              on a page, it shows you what and waits for your answer.
             </p>
           </div>
-          <Demo />
+          <Demo download={release.url} />
         </section>
 
         <section className="part window sheet">
           <div>
-            <h2>You set the limit.</h2>
+            <h2>You stay in control.</h2>
             <p>
-              Choose how far Skink may go, everywhere or one site at a time.
-              Paying, posting, sending and deleting are never automatic.
+              Skink asks before it clicks or types. It shows you the spot on the
+              page and what it wants to do there.
             </p>
           </div>
-          <Levels />
+          <ul className="rules">
+            {RULES.map(({ name, answer, asks }) => (
+              <li key={name}>
+                <b>{name}</b>
+                <span className={asks ? "asks" : undefined}>{answer}</span>
+              </li>
+            ))}
+          </ul>
         </section>
 
         <section className="part window sheet" id="models">
@@ -148,9 +168,9 @@ export default async function Home() {
               Skink is a pre-release, built in the open from Firefox’s source
               code. Know these before you install it.
             </p>
-            <a className="main" href={release.url}>
+            <LineButton href={release.url} place="bottom">
               Download for Mac
-            </a>
+            </LineButton>
             <small>{facts}</small>
           </div>
           <dl>
