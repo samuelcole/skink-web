@@ -137,7 +137,9 @@ export default async function Home() {
             <h2>Choose how to run AI.</h2>
             <p>
               You decide where your requests go, and you can switch whenever you
-              like. Skink remembers what you tell it, whichever AI you use.
+              like. Skink remembers what you tell it, whichever AI you use. What
+              Skink remembers is stored on your Mac. When it’s relevant, Skink
+              can send it to the online AI you choose.
             </p>
           </div>
           <ul className="choices">
