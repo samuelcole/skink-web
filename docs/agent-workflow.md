@@ -43,7 +43,7 @@ Edit the source, never through a harness's own folder. The skills name no harnes
 
 At the first coherent safe commit, the owning session immediately pushes its branch and opens a draft with `gh pr create --repo samuelcole/skink-web --base main --draft`, without waiting for review or checks. First check the diff, commits and PR text for private material and confirm publication and the automatic Vercel preview are permitted. Respect no-push instructions and all deployment and human gates. If blocked, preserve the local commit and record why instead.
 
-Follow [tracking](#tracking). List pending or failed checks. Record the URL and head with the open session's claim or private handoff, never public session details. Keep the session open and tracked work In Progress. Update the same draft as work continues. A draft isn't approval or readiness.
+Follow [tracking](#tracking). List pending or failed checks. Record the URL and head with the open session's claim or private handoff, never public session details. Keep the session open and tracked work In Progress. Look up the branch's existing PR before creating one. Update the same PR as work continues. Before pushing a revision to a ready PR, return it to draft with `gh pr ready <number> --undo` and verify draft state. If uncertain, stop before pushing. A draft isn't approval or readiness.
 
 ## Tracking
 
