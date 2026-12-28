@@ -12,7 +12,7 @@ How agents change this site. [`AGENTS.md`](../AGENTS.md) has the commands and th
 | [merge](../.agents/skills/merge/SKILL.md) | The approved PR on `main`, and checked on the live site |
 | [pre-close](../.agents/skills/pre-close/SKILL.md) | Nothing lost when a session ends |
 
-"The maintainer" is Skink's lead, Sam. Run the skills in order without asking again between them, and stop at the PR. A typo doesn't need ceremony: the steps are short when the change is.
+"The maintainer" is Skink's lead, Sam. Run the skills in order without asking again between them, and stop once the PR is ready for the maintainer. A typo doesn't need ceremony: the steps are short when the change is.
 
 ## Closing a session
 
@@ -38,6 +38,12 @@ Edit the source, never through a harness's own folder. The skills name no harnes
 - Each has a worktree at `../skink-web-wt/<slug>`, seen from the root checkout. Don't switch branches in the root checkout: another session or the maintainer may be using it.
 - Never use `git stash`. Every worktree shares one stash.
 - Several dev servers can run at once. Give each its own port, and stop only the ones you started.
+
+## Early drafts
+
+At the first coherent safe commit, the owning session immediately pushes its branch and opens a draft with `gh pr create --repo samuelcole/skink-web --base main --draft`, without waiting for review or checks. First check the diff, commits and PR text for private material and confirm publication and the automatic Vercel preview are permitted. Respect no-push instructions and all deployment and human gates. If blocked, preserve the local commit and record why instead.
+
+Follow [tracking](#tracking). List pending or failed checks. Record the URL and head with the open session's claim or private handoff, never public session details. Keep the session open and tracked work In Progress. Update the same draft as work continues. A draft isn't approval or readiness.
 
 ## Tracking
 

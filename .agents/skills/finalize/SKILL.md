@@ -13,12 +13,7 @@ Rules: [the workflow](../../../docs/agent-workflow.md).
 4. **Deal with each finding.** Confirm it, then fix it, or say why not. Repeat the checks a fix touches, and have a large fix reviewed again.
 5. **Update the docs** the change makes wrong: `README.md` for what files do, `AGENTS.md` for lessons, the workflow for process.
 6. **Read it as a stranger would.** The diff, the commits and the PR are public: no internal names, partner material, tokens or personal data.
-7. **Push and open the PR:**
-
-   ```sh
-   git push -u origin HEAD
-   gh pr create --repo samuelcole/skink-web --base main --title "<title>" --body "<body>"
-   ```
+7. **Update the draft in place.** Follow [early drafts](../../../docs/agent-workflow.md#early-drafts), including the preview permission check, before every push. Create a draft only if none exists. If blocked, stop and report why.
 
    Say what changes for a visitor, how it was checked, what wasn't tested, and anything also fixed. Check that the PR's `Vercel` check passes. Give desktop and phone screenshots to the maintainer if it changes how the page looks.
-8. **Report** the PR, its head commit and what's left to decide, and stop. A later push means repeating the steps it touches.
+8. **Report** only after all gates pass at the verified remote head and you mark the draft ready with `gh pr ready <number>`. Otherwise leave it in draft and report the blocker. Give the PR, its head commit and what's left to decide, and stop. A later push means repeating the steps it touches.
