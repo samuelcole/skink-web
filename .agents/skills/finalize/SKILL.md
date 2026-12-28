@@ -7,6 +7,8 @@ description: Check and review a finished change to Skink's site at its exact com
 
 Rules: [the workflow](../../../docs/agent-workflow.md).
 
+Before re-finalizing a ready PR, even at the same head, return it to draft with `gh pr ready <number> --undo` and verify it. On failure at any step keep it in draft and report the blocker, including any inability to withdraw readiness.
+
 1. **Settle the commit.** Commit everything, fetch, and merge `origin/main` in if it has moved. Read the whole diff against `origin/main`.
 2. **Run the checks** at that commit: `pnpm lint`, `pnpm typecheck` and `pnpm build`. Then open the production build at both widths, as the workflow's [Evidence](../../../docs/agent-workflow.md#evidence) section says.
 3. **Get it reviewed.** Send the [reviewer](../../roles/reviewer.md) the worktree, the base and head, what the change should do and what it leaves out. Don't send your own conclusions. If you can't start a separate agent, follow the role yourself and call it a self-review.
