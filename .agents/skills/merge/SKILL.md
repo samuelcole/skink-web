@@ -7,7 +7,7 @@ description: Land a skink-web PR the maintainer has approved, which also puts it
 
 Rules: [the workflow](../../../docs/agent-workflow.md). Check [what counts as approval](../../../docs/agent-workflow.md#what-the-maintainer-decides). If it's unclear which PR was approved, ask.
 
-1. **Check that nothing moved.** Run `git fetch origin`. The PR is open and mergeable, its `Vercel` check passed, its head is the one finalize checked, and `origin/main` is the one it was checked against. If either moved, go back to **finalize**.
+1. **Check that nothing moved.** Run `git fetch origin`. The PR is open, not a draft and mergeable, its `Vercel` check passed, its head is the one finalize checked, and `origin/main` is the one it was checked against. If either moved, go back to **finalize**.
 2. **Merge that head:**
 
    ```sh
