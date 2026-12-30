@@ -5,6 +5,7 @@ import { Downloads } from "@/components/downloads";
 import { Mark } from "@/components/mark";
 import { downloadPlatform } from "@/lib/download-platform";
 import { getRelease, REPO_URL } from "@/lib/release";
+import { DESCRIPTION } from "@/lib/site";
 import coast from "./coast.webp";
 
 const MODELS = [
@@ -83,11 +84,7 @@ export default async function Home() {
           <div className="hero">
             <Mark size={62} />
             <h1>Meet Skink.</h1>
-            <p>
-              Skink is a web browser with an AI built in. Tell it what you want
-              to do. It can compare options and fill out forms. You choose which
-              AI it uses, and when to take over.
-            </p>
+            <p>{DESCRIPTION}</p>
             <Downloads release={release} preferred={preferred} place="top" />
           </div>
           <div className="art">
