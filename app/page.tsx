@@ -156,16 +156,19 @@ export default async function Home() {
           <div className="intro">
             <h2>It’s early.</h2>
             <p>
-              Skink is a pre-release, built in the open from Firefox’s source
-              code. Know these before you install it.
+              Skink is a preview, built in the open from Firefox’s source code.
+              Know these before you install it.
             </p>
             <Downloads release={release} preferred={preferred} place="bottom" />
           </div>
           <dl>
             {release.windows && (
               <div>
-                <dt>Windows updates are manual</dt>
-                <dd>Download and run the new installer to update Skink.</dd>
+                <dt>Installing on Windows</dt>
+                <dd>
+                  The installer asks for administrator permission. To update,
+                  download and run the new installer.
+                </dd>
               </div>
             )}
             {LIMITS.map(({ name, detail }) => (

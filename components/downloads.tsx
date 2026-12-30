@@ -2,8 +2,8 @@ import type { Platform } from "@/lib/download-platform";
 import type { Release } from "@/lib/release";
 import { LineButton } from "./line-button";
 
-const WINDOWS_REQUIREMENTS =
-  "Windows 11 · x86-64 PC · Administrator permission";
+// Break after a separator if needed, never before it.
+const FACT_SEPARATOR = "\u00a0· ";
 
 export function Downloads({
   release,
@@ -17,12 +17,21 @@ export function Downloads({
   const mac = {
     label: "Download for Mac",
     url: release.url,
-    facts: `Apple silicon · macOS 14 or later · ${release.megabytes} MB ZIP · Pre‑release`,
+    facts: [
+      "Apple silicon",
+      "macOS 14 or later",
+      `${release.megabytes}\u00a0MB\u00a0ZIP`,
+      "Preview",
+    ],
   };
   const windows = release.windows && {
     label: "Download for Windows",
     url: release.windows.url,
-    facts: `${WINDOWS_REQUIREMENTS} · ${release.windows.megabytes} MB EXE · Preview`,
+    facts: [
+      "Windows 11 on Intel or AMD",
+      `${release.windows.megabytes}\u00a0MB`,
+      "Preview",
+    ],
   };
   const downloads = windows
     ? preferred === "windows"
@@ -56,7 +65,7 @@ export function Downloads({
                 {label}
               </a>
             )}
-            <small id={description}>{facts}</small>
+            <small id={description}>{facts.join(FACT_SEPARATOR)}</small>
             {showWarning && (
               <small id={`${description}-warning`} className="download-warning">
                 This preview is unsigned. If Windows says it protected your PC,
