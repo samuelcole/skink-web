@@ -3,7 +3,11 @@ export const REPO_URL = "https://github.com/samuelcole/skink-gecko";
 // which newer ones keep for updates from inside the app.
 const ASSETS = ["Skink.zip", "Skink-Gecko.zip"];
 
-export type Release = { name: string; url: string; megabytes: number };
+// The filename produced by Skink's Windows packaging script.
+const WINDOWS_SETUP = /^skink-gecko-\d+(?:\.\d+)*\+\d+-setup\.exe$/;
+
+type Download = { url: string; megabytes: number };
+export type Release = Download & { name: string; windows?: Download };
 
 // Used when GitHub can't be reached, so the download button always works.
 const FALLBACK: Release = {
@@ -12,15 +16,26 @@ const FALLBACK: Release = {
   megabytes: 123,
 };
 
-type GitHubRelease = {
+type GitHubAsset = {
   name: string;
-  draft: boolean;
-  assets: { name: string; size: number; browser_download_url: string }[];
+  size: number;
+  state: string;
+  browser_download_url: string;
 };
+
+type GitHubRelease = { name: string; draft: boolean; assets: GitHubAsset[] };
+
+function download(asset: GitHubAsset): Download {
+  return {
+    url: asset.browser_download_url,
+    megabytes: Math.round(asset.size / 1_000_000),
+  };
+}
 
 /**
  * The newest release that has a Mac app. GitHub's own "latest" link skips
- * pre-releases, and every Skink release so far is one.
+ * pre-releases, and every Skink release so far is one. Offer Windows only
+ * when the same release has an uploaded installer.
  */
 export async function getRelease(): Promise<Release> {
   try {
@@ -39,10 +54,14 @@ export async function getRelease(): Promise<Release> {
         release.assets.find(({ name }) => name === wanted),
       ).find(Boolean);
       if (release.draft || !asset) continue;
+      const setup = release.assets.find(
+        ({ name, size, state }) =>
+          WINDOWS_SETUP.test(name) && state === "uploaded" && size > 0,
+      );
       return {
         name: release.name,
-        url: asset.browser_download_url,
-        megabytes: Math.round(asset.size / 1_000_000),
+        ...download(asset),
+        ...(setup ? { windows: download(setup) } : {}),
       };
     }
   } catch {
