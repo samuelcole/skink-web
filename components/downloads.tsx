@@ -45,7 +45,7 @@ export function Downloads({
       {downloads.map(({ label, url, facts }, index) => {
         const isWindows = url === windows?.url;
         const showWarning =
-          isWindows && release.tag === "build-6" && preferred !== "mac";
+          isWindows && !release.windows?.signed && preferred !== "mac";
         const description = `${place}-${isWindows ? "windows" : "mac"}-download`;
         const details = showWarning
           ? `${description} ${description}-warning`
@@ -68,9 +68,9 @@ export function Downloads({
             <small id={description}>{facts.join(FACT_SEPARATOR)}</small>
             {showWarning && (
               <small id={`${description}-warning`} className="download-warning">
-                This preview is unsigned. If Windows says it protected your PC,
-                choose <b>More info</b>, then <b>Run anyway</b> only if you got
-                the installer from Skink’s GitHub release.
+                This installer may be unsigned. If Windows says it protected
+                your PC, choose <b>More info</b>, then <b>Run anyway</b> only if
+                you got the installer from Skink’s GitHub release.
               </small>
             )}
           </li>

@@ -22,7 +22,7 @@ Vercel builds a preview for each pull request, and merging to `main` puts the ch
 - `components/cove-clay.tsx`: the made-up studio's page in the sample task. Claude, the AI that wrote the page, drew the studio's name and the pot for this site. No font or outside picture was used.
 - `components/pages.tsx`: the other made-up sites in the sample, and a passage from *Walden*, which is in the public domain.
 - `components/line.tsx`, `components/line-button.tsx` and `lib/line-place.ts`: Skink's line, the download buttons it goes to, and where it is now.
-- `lib/release.ts`: finds the newest release with a Mac app and returns its Windows installer if one was uploaded. It checks hourly and falls back to a pinned Mac download if GitHub is unavailable.
+- `lib/release.ts`: finds the newest release with an uploaded Mac app and returns its Windows installer if one was uploaded. It checks hourly and falls back to a pinned Mac download if GitHub is unavailable. To remove the unsigned-installer warning, add the published installer's GitHub asset digest to `SIGNED_WINDOWS_INSTALLERS` only after verifying its signature.
 - `DESIGN.md`: how the site looks, and why it differs from the app.
 - `app/globals.css`: colors, type and window shapes, from Carman Nareau's first-run design.
 - `app/coast.webp` and `public/mark.svg`: artwork from the same design. `app/icon.svg` is a copy of the mark.

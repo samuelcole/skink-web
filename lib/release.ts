@@ -6,11 +6,15 @@ const ASSETS = ["Skink.zip", "Skink-Gecko.zip"];
 // The filename produced by Skink's Windows packaging script.
 const WINDOWS_SETUP = /^skink-gecko-\d+(?:\.\d+)*\+\d+-setup\.exe$/;
 
+// Add an asset's GitHub `sha256:…` digest only after verifying the signature
+// of that published installer. A replacement file must be verified again.
+const SIGNED_WINDOWS_INSTALLERS = new Set<string>();
+
 type Download = { url: string; megabytes: number };
 export type Release = Download & {
   name: string;
   tag: string;
-  windows?: Download;
+  windows?: Download & { signed: boolean };
 };
 
 // Used when GitHub can't be reached, so the download button always works.
@@ -25,6 +29,7 @@ type GitHubAsset = {
   name: string;
   size: number;
   state: string;
+  digest?: string;
   browser_download_url: string;
 };
 
@@ -60,19 +65,24 @@ export async function getRelease(): Promise<Release> {
     if (!response.ok) return FALLBACK;
     const releases = (await response.json()) as GitHubRelease[];
     for (const release of releases) {
-      const asset = ASSETS.map((wanted) =>
-        release.assets.find(({ name }) => name === wanted),
-      ).find(Boolean);
-      if (release.draft || !asset) continue;
-      const setup = release.assets.find(
-        ({ name, size, state }) =>
-          WINDOWS_SETUP.test(name) && state === "uploaded" && size > 0,
+      if (release.draft) continue;
+      const uploaded = release.assets.filter(
+        ({ size, state }) => state === "uploaded" && size > 0,
       );
+      const asset = ASSETS.map((wanted) =>
+        uploaded.find(({ name }) => name === wanted),
+      ).find(Boolean);
+      if (!asset) continue;
+      const setup = uploaded.find(({ name }) => WINDOWS_SETUP.test(name));
+      const windows = setup && {
+        ...download(setup),
+        signed: !!setup.digest && SIGNED_WINDOWS_INSTALLERS.has(setup.digest),
+      };
       return {
         name: release.name,
         tag: release.tag_name,
         ...download(asset),
-        ...(setup ? { windows: download(setup) } : {}),
+        ...(windows ? { windows } : {}),
       };
     }
   } catch {
