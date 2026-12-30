@@ -86,6 +86,9 @@ export default async function Home() {
             <h1>Meet Skink.</h1>
             <p>{DESCRIPTION}</p>
             <Downloads release={release} preferred={preferred} place="top" />
+            <small className="download-note">
+              Open the sites you visit in Skink.
+            </small>
           </div>
           <div className="art">
             <Image

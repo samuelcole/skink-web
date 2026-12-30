@@ -247,6 +247,10 @@ nav a:hover {
   margin-top: 29px;
 }
 
+.download-note {
+  margin-top: 12px;
+}
+
 .hero .download .main {
   width: 100%;
   min-height: 50px;
