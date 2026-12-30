@@ -7,11 +7,16 @@ const ASSETS = ["Skink.zip", "Skink-Gecko.zip"];
 const WINDOWS_SETUP = /^skink-gecko-\d+(?:\.\d+)*\+\d+-setup\.exe$/;
 
 type Download = { url: string; megabytes: number };
-export type Release = Download & { name: string; windows?: Download };
+export type Release = Download & {
+  name: string;
+  tag: string;
+  windows?: Download;
+};
 
 // Used when GitHub can't be reached, so the download button always works.
 const FALLBACK: Release = {
   name: "Skink 5",
+  tag: "build-5",
   url: `${REPO_URL}/releases/download/build-5/Skink.zip`,
   megabytes: 123,
 };
@@ -23,7 +28,12 @@ type GitHubAsset = {
   browser_download_url: string;
 };
 
-type GitHubRelease = { name: string; draft: boolean; assets: GitHubAsset[] };
+type GitHubRelease = {
+  name: string;
+  tag_name: string;
+  draft: boolean;
+  assets: GitHubAsset[];
+};
 
 function download(asset: GitHubAsset): Download {
   return {
@@ -60,6 +70,7 @@ export async function getRelease(): Promise<Release> {
       );
       return {
         name: release.name,
+        tag: release.tag_name,
         ...download(asset),
         ...(setup ? { windows: download(setup) } : {}),
       };

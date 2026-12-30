@@ -10,10 +10,12 @@ export function LineButton({
   href,
   place,
   children,
+  describedBy,
 }: {
   href: string;
   place: Extract<Place, "top" | "bottom">;
   children: ReactNode;
+  describedBy?: string;
 }) {
   const ref = useRef<HTMLAnchorElement>(null);
 
@@ -31,7 +33,12 @@ export function LineButton({
   }, [place]);
 
   return (
-    <a className={`main lined ${place}`} href={href} ref={ref}>
+    <a
+      className={`main lined ${place}`}
+      href={href}
+      ref={ref}
+      aria-describedby={describedBy}
+    >
       {children}
       <Spiral />
       <Border tail={45} steps={48} />

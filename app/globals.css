@@ -237,11 +237,60 @@ nav a:hover {
   line-height: 1.57;
 }
 
-.hero .main {
+.downloads {
+  display: grid;
+  gap: 12px;
+}
+
+.hero .downloads {
+  width: 100%;
+  margin-top: 29px;
+}
+
+.hero .download .main {
   width: 100%;
   min-height: 50px;
-  margin: 29px 0 13px;
   font-size: 16px;
+}
+
+.download {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+}
+
+.download-link {
+  color: var(--green);
+  font-size: 14px;
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+.download-button {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--paper);
+  color: var(--green);
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
+
+.download-button:hover {
+  background: var(--soft);
+}
+
+.download-warning {
+  margin-top: 2px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: #f5e7ac;
+  color: var(--ink);
 }
 
 .art {
@@ -1217,7 +1266,7 @@ label.coveField {
   padding: 0 clamp(0px, 5.7vw, 72px);
 }
 
-.early .main {
+.early .downloads {
   margin-top: 12px;
 }
 
@@ -1342,7 +1391,7 @@ footer nav {
     font-size: 17px;
   }
 
-  .hero .main {
+  .hero .downloads {
     margin-top: 22px;
   }
 

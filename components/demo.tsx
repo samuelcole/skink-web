@@ -106,7 +106,7 @@ function status(id: Id, stage: Stage): string | null {
   return stage === "look" ? `Reading ${TASKS[id].site}` : null;
 }
 
-export function Demo({ download }: { download: string }) {
+export function Demo() {
   const [open, setOpen] = useState<Id | null>(null);
   const [{ stages, opened }, setWork] = useState(START);
   const [completed, setCompleted] = useState<Id[]>([]);
@@ -330,11 +330,11 @@ export function Demo({ download }: { download: string }) {
             ) : (
               <a
                 className="nextBox last"
-                href={download}
-                aria-label="What’s next? Download Skink for Mac"
+                href="#download"
+                aria-label="What’s next? Get Skink"
               >
                 <span className="ask">What’s next?</span>
-                <span>Download Skink for Mac</span>
+                <span>Get Skink</span>
                 <span className="main lined here">
                   Download
                   <Border tail={30} steps={40} />
@@ -425,7 +425,9 @@ export function Demo({ download }: { download: string }) {
                     className="go"
                     onClick={() => go("pottery", sends ? "send" : "fill")}
                   >
-                    {steps.length === 1 ? "Allow once" : "Allow all 2"}
+                    {steps.length === 1
+                      ? "Allow once"
+                      : `Allow all ${steps.length}`}
                   </button>
                   <button
                     type="button"
