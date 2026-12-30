@@ -4,7 +4,7 @@ export const REPO_URL = "https://github.com/samuelcole/skink-gecko";
 const ASSETS = ["Skink.zip", "Skink-Gecko.zip"];
 
 // The filename produced by Skink's Windows packaging script.
-const WINDOWS_SETUP = /^skink-gecko-\d+(?:\.\d+)*\+\d+-setup\.exe$/;
+const WINDOWS_SETUP = /^skink-\d+(?:\.\d+)*\+\d+-setup\.exe$/;
 
 // Add an asset's GitHub `sha256:…` digest only after verifying the signature
 // of that published installer. A replacement file must be verified again.
