@@ -6,4 +6,4 @@ export const SITE_URL =
 
 export const TITLE = "Skink — your user agent for the web";
 export const DESCRIPTION =
-  "Skink is a user agent you bring with you on the web. It helps you use the sites you visit. Tell it what you want to do. It can compare options and fill out forms. You choose which AI it uses, and when to take over.";
+  "Skink is a user agent you bring with you on the web. It helps you use the sites you visit. Tell it what you want to do. It can compare options and fill out forms. You choose which AI it uses. You are always in control. It is for you and no one else.";
