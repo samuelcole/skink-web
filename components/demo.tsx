@@ -481,7 +481,8 @@ export function Demo() {
         )}
       </div>
       <p className="small demoNote">
-        A sample with made-up tasks. Nothing leaves this page.
+        This sample shows local AI working on one task at a time. The tasks are
+        made up, and nothing leaves this page.
       </p>
     </div>
   );

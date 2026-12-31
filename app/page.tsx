@@ -17,7 +17,7 @@ const MODELS = [
   },
   {
     name: "Local AI",
-    needs: "About 5.4 GB to download · 16 GB of memory recommended",
+    needs: "About 5.4 GB to download · Needs 16 GB of memory or more",
     detail: "Skink’s AI runs on your computer, not on a server.",
   },
   {
@@ -52,7 +52,12 @@ const LIMITS = [
 // What this release does. It has no setting for how far Skink may go.
 const RULES = [
   { name: "Read the page", answer: "Does it" },
-  { name: "Click and type", answer: "Asks first", asks: true },
+  {
+    name: "Click and type",
+    answer:
+      "Asks first, except for site searches in a task that hasn’t used memory",
+    asks: true,
+  },
   {
     name: "Paying, posting, sending or deleting",
     answer: "Asks separately when it can tell",
@@ -166,8 +171,8 @@ export default async function Home() {
               <div>
                 <dt>Installing on Windows</dt>
                 <dd>
-                  The installer asks for administrator permission. To update,
-                  download and run the new installer.
+                  A standard install doesn’t need administrator permission. To
+                  update, download and run the new installer.
                 </dd>
               </div>
             )}
