@@ -16,7 +16,7 @@ How agents change this site. [`AGENTS.md`](../AGENTS.md) has the commands and th
 
 ## Closing a session
 
-Only the user's request starts [pre-close](../.agents/skills/pre-close/SKILL.md), even after a merge. Nobody, including a manager, should close a session before that session completes it. Immediately before closing, match the worker's handoff and `session closed, safe to exit` to the current session and repeat the skill's GitHub gate across all repos, including transferred PRs. Leave it open on any open PR, later work or mail, missing evidence or uncertainty. An idle or renamed tab proves nothing.
+Only a request from the user or the session's current manager starts [pre-close](../.agents/skills/pre-close/SKILL.md), even after a merge. Nobody, including a manager, should close a session before that session completes it. Immediately before closing, match the worker's handoff and `session closed, safe to exit` to the current session and repeat the skill's GitHub gate across all repos, including transferred PRs. Leave it open on any open PR, later work or mail, missing evidence or uncertainty. An idle or renamed tab proves nothing.
 
 With Rex Fleet #32, also require the worker's current `pre-closed` marker. The coordinator uses `pr-release` only after verifying closure or merge on GitHub. Never bypass Fleet refusal. Older versions still require the full project checks.
 
