@@ -52,7 +52,9 @@ function download(asset: GitHubAsset): Download {
  * pre-releases, and every Skink release so far is one. Offer Windows only
  * when the same release has an uploaded installer.
  */
-export async function getRelease(): Promise<Release> {
+export async function getRelease(
+  signedWindowsInstallers: ReadonlySet<string> = SIGNED_WINDOWS_INSTALLERS,
+): Promise<Release> {
   try {
     const response = await fetch(
       "https://api.github.com/repos/samuelcole/skink-gecko/releases?per_page=10",
@@ -76,7 +78,7 @@ export async function getRelease(): Promise<Release> {
       const setup = uploaded.find(({ name }) => WINDOWS_SETUP.test(name));
       const windows = setup && {
         ...download(setup),
-        signed: !!setup.digest && SIGNED_WINDOWS_INSTALLERS.has(setup.digest),
+        signed: !!setup.digest && signedWindowsInstallers.has(setup.digest),
       };
       return {
         name: release.name,
