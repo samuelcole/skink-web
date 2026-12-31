@@ -8,7 +8,9 @@ const WINDOWS_SETUP = /^skink-\d+(?:\.\d+)*\+\d+-setup\.exe$/;
 
 // Add an asset's GitHub `sha256:…` digest only after verifying the signature
 // of that published installer. A replacement file must be verified again.
-const SIGNED_WINDOWS_INSTALLERS = new Set<string>();
+const SIGNED_WINDOWS_INSTALLERS = new Set<string>([
+  "sha256:910c9cae12e2387a0606b2876f13424b2e8ddc4b45c1ae072372fc09efbf9cf8",
+]);
 
 type Download = { url: string; megabytes: number };
 export type Release = Download & {
