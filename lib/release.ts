@@ -21,10 +21,10 @@ export type Release = Download & {
 
 // Used when GitHub can't be reached, so the download button always works.
 const FALLBACK: Release = {
-  name: "Skink 5",
-  tag: "build-5",
-  url: `${REPO_URL}/releases/download/build-5/Skink.zip`,
-  megabytes: 123,
+  name: "Skink 6",
+  tag: "build-6",
+  url: `${REPO_URL}/releases/download/build-6/Skink.zip`,
+  megabytes: 124,
 };
 
 type GitHubAsset = {
