@@ -171,8 +171,9 @@ export default async function Home() {
               <div>
                 <dt>Installing on Windows</dt>
                 <dd>
-                  A standard install doesn’t need administrator permission. To
-                  update, download and run the new installer.
+                  Windows may ask for administrator permission. Without it,
+                  Skink installs just for you. To update, download and run the
+                  new installer.
                 </dd>
               </div>
             )}
