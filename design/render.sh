@@ -1,6 +1,6 @@
 #!/bin/sh
-# Redraws the share image and the iPhone home-screen icon. Needs a Mac (for
-# Georgia and sips) with Chrome.
+# Draws the share image and the iPhone home-screen icon.
+# Needs ImageMagick and a Mac with Georgia, Chrome and sips.
 #   sh design/render.sh
 set -eu
 cd "$(dirname "$0")/.."
@@ -13,7 +13,7 @@ shoot() { # <page> <width,height> <png>
 }
 
 shoot "$PWD/design/share-image.html" 1200,630 "$tmp/share.png"
-sips -s format jpeg -s formatOptions 85 "$tmp/share.png" --out app/opengraph-image.jpg >/dev/null
+magick "$tmp/share.png" -strip -sampling-factor 4:4:4 -quality 85 app/opengraph-image.jpg
 
 # iOS rounds the corners itself, so the green fills the square.
 printf '<body style="margin:0;background:#125443"><img src="file://%s/public/mark.svg" style="display:block;width:720px">' "$PWD" > "$tmp/icon.html"

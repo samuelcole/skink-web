@@ -59,7 +59,7 @@ Skink's tracker is internal (Linear, team SKK). Use it when the work came from a
 - **Claims:** for new or changed copy about Skink, name the file in the app, at the release's tag, that makes it true.
 - **Not tested** is written down as not tested.
 
-There are no automated tests yet. Add them with the first logic that can break without showing on the page, not before.
+Run `pnpm test` for the release lookup. Add automated tests when logic can break without showing on the page.
 
 ## Review
 

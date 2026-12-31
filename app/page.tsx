@@ -1,8 +1,11 @@
+import { headers } from "next/headers";
 import Image from "next/image";
 import { Demo } from "@/components/demo";
-import { LineButton } from "@/components/line-button";
+import { Downloads } from "@/components/downloads";
 import { Mark } from "@/components/mark";
+import { downloadPlatform } from "@/lib/download-platform";
 import { getRelease, REPO_URL } from "@/lib/release";
+import { DESCRIPTION } from "@/lib/site";
 import coast from "./coast.webp";
 
 const MODELS = [
@@ -13,9 +16,9 @@ const MODELS = [
       "A service that runs AIs online. Your questions, pages and what Skink remembers go to the server you choose.",
   },
   {
-    name: "On this Mac",
-    needs: "5.4 GB download · Needs 16 GB of memory or more",
-    detail: "Skink’s AI runs on your Mac, not on a server.",
+    name: "Local AI",
+    needs: "About 5.4 GB to download · Needs 16 GB of memory or more",
+    detail: "Skink’s AI runs on your computer, not on a server.",
   },
   {
     name: "ChatGPT",
@@ -26,13 +29,13 @@ const MODELS = [
 
 const LIMITS = [
   {
-    name: "Macs with Apple silicon, on macOS 14 or later",
-    detail: "On Linux, you can build it from source.",
+    name: "Mac updates are automatic",
+    detail:
+      "Move Skink to your Applications folder. Skink checks for updates once a day.",
   },
   {
-    name: "Updates are automatic",
-    detail:
-      "Move Skink to your Applications folder. It checks once a day and installs new versions when you quit.",
+    name: "Building from source",
+    detail: "On Linux, you can build it from source.",
   },
   {
     name: "No protected video",
@@ -42,14 +45,19 @@ const LIMITS = [
   {
     name: "Chats are saved unencrypted",
     detail:
-      "They stay in a folder on your Mac. You can delete any of them, but Skink keeps what it remembered.",
+      "They stay in a folder on your computer. You can delete any of them, but Skink keeps what it remembered.",
   },
 ];
 
 // What this release does. It has no setting for how far Skink may go.
 const RULES = [
   { name: "Read the page", answer: "Does it" },
-  { name: "Click and type", answer: "Asks first", asks: true },
+  {
+    name: "Click and type",
+    answer:
+      "Asks first, except for site searches in a task that hasn’t used memory",
+    asks: true,
+  },
   {
     name: "Paying, posting, sending or deleting",
     answer: "Asks separately when it can tell",
@@ -59,8 +67,8 @@ const RULES = [
 ];
 
 export default async function Home() {
-  const release = await getRelease();
-  const facts = `Apple silicon · macOS 14 or later · ${release.megabytes} MB ZIP · Pre‑release`;
+  const [release, request] = await Promise.all([getRelease(), headers()]);
+  const preferred = downloadPlatform(request.get("user-agent") ?? "");
 
   return (
     <div className="frame">
@@ -81,15 +89,11 @@ export default async function Home() {
           <div className="hero">
             <Mark size={62} />
             <h1>Meet Skink.</h1>
-            <p>
-              Skink is a web browser with an AI built in. Tell it what you want
-              to do. It can compare options and fill out forms. You choose which
-              AI it uses, and when to take over.
-            </p>
-            <LineButton href={release.url} place="top">
-              Download for Mac
-            </LineButton>
-            <small>{facts}</small>
+            <p>{DESCRIPTION}</p>
+            <Downloads release={release} preferred={preferred} place="top" />
+            <small className="download-note">
+              Open the sites you visit in Skink.
+            </small>
           </div>
           <div className="art">
             <Image
@@ -107,19 +111,19 @@ export default async function Home() {
           <div className="intro">
             <h2>Say what’s next.</h2>
             <p>
-              Skink works through the pages with you. Before it presses or types
-              on a page, it shows you what and waits for your answer.
+              Skink works through pages with you. When it asks to click or type,
+              it shows you what it wants to do and waits for your answer.
             </p>
           </div>
-          <Demo download={release.url} />
+          <Demo />
         </section>
 
         <section className="part window sheet">
           <div>
             <h2>You stay in control.</h2>
             <p>
-              Skink asks before it clicks or types. It shows you the spot on the
-              page and what it wants to do there.
+              Check what Skink wants to do before you let it act on a page. It
+              can ask once for several steps.
             </p>
           </div>
           <ul className="rules">
@@ -138,8 +142,8 @@ export default async function Home() {
             <p>
               You decide where your requests go, and you can switch whenever you
               like. Skink remembers what you tell it, whichever AI you use. What
-              Skink remembers is stored on your Mac. When it’s relevant, Skink
-              can send it to the online AI you choose.
+              Skink remembers is stored on your computer. When it’s relevant,
+              Skink can send it to the online AI you choose.
             </p>
           </div>
           <ul className="choices">
@@ -153,19 +157,26 @@ export default async function Home() {
           </ul>
         </section>
 
-        <section className="part early">
+        <section className="part early" id="download">
           <div className="intro">
             <h2>It’s early.</h2>
             <p>
-              Skink is a pre-release, built in the open from Firefox’s source
-              code. Know these before you install it.
+              Skink is a preview, built in the open from Firefox’s source code.
+              Know these before you install it.
             </p>
-            <LineButton href={release.url} place="bottom">
-              Download for Mac
-            </LineButton>
-            <small>{facts}</small>
+            <Downloads release={release} preferred={preferred} place="bottom" />
           </div>
           <dl>
+            {release.windows && (
+              <div>
+                <dt>Installing on Windows</dt>
+                <dd>
+                  Windows may ask for administrator permission. Without it,
+                  Skink installs just for you. To update, download and run the
+                  new installer.
+                </dd>
+              </div>
+            )}
             {LIMITS.map(({ name, detail }) => (
               <div key={name}>
                 <dt>{name}</dt>
@@ -174,6 +185,39 @@ export default async function Home() {
             ))}
           </dl>
         </section>
+        {release.tag === "build-6" && (
+          <section
+            className="part window sheet"
+            aria-labelledby="release-notes"
+          >
+            <div>
+              <h2 id="release-notes">What’s new in Skink 6.</h2>
+              <p>
+                <a href={`${REPO_URL}/releases/tag/build-6`}>
+                  Read the release notes
+                </a>
+                .
+              </p>
+            </div>
+            <ul className="choices">
+              <li>
+                <h3>See what Skink remembers</h3>
+                <p>Open Settings to look through your memories.</p>
+              </li>
+              <li>
+                <h3>Make room for the conversation</h3>
+                <p>Drag the edges of the page to give either side more room.</p>
+              </li>
+              <li>
+                <h3>Choose how much help you want</h3>
+                <p>
+                  Click the AI’s name to change how it handles your next
+                  message.
+                </p>
+              </li>
+            </ul>
+          </section>
+        )}
       </main>
 
       <footer>

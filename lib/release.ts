@@ -3,26 +3,60 @@ export const REPO_URL = "https://github.com/samuelcole/skink-gecko";
 // which newer ones keep for updates from inside the app.
 const ASSETS = ["Skink.zip", "Skink-Gecko.zip"];
 
-export type Release = { name: string; url: string; megabytes: number };
+// The filename produced by Skink's Windows packaging script.
+const WINDOWS_SETUP = /^skink-\d+(?:\.\d+)*\+\d+-setup\.exe$/;
+
+// Add an asset's GitHub `sha256:…` digest only after verifying the signature
+// of that published installer. A replacement file must be verified again.
+const SIGNED_WINDOWS_INSTALLERS = new Set<string>([
+  "sha256:910c9cae12e2387a0606b2876f13424b2e8ddc4b45c1ae072372fc09efbf9cf8",
+]);
+
+type Download = { url: string; megabytes: number };
+export type Release = Download & {
+  name: string;
+  tag: string;
+  windows?: Download & { signed: boolean };
+};
 
 // Used when GitHub can't be reached, so the download button always works.
 const FALLBACK: Release = {
-  name: "Skink 5",
-  url: `${REPO_URL}/releases/download/build-5/Skink.zip`,
-  megabytes: 123,
+  name: "Skink 6",
+  tag: "build-6",
+  url: `${REPO_URL}/releases/download/build-6/Skink.zip`,
+  megabytes: 124,
+};
+
+type GitHubAsset = {
+  name: string;
+  size: number;
+  state: string;
+  digest?: string;
+  browser_download_url: string;
 };
 
 type GitHubRelease = {
   name: string;
+  tag_name: string;
   draft: boolean;
-  assets: { name: string; size: number; browser_download_url: string }[];
+  assets: GitHubAsset[];
 };
+
+function download(asset: GitHubAsset): Download {
+  return {
+    url: asset.browser_download_url,
+    megabytes: Math.round(asset.size / 1_000_000),
+  };
+}
 
 /**
  * The newest release that has a Mac app. GitHub's own "latest" link skips
- * pre-releases, and every Skink release so far is one.
+ * pre-releases, and every Skink release so far is one. Offer Windows only
+ * when the same release has an uploaded installer.
  */
-export async function getRelease(): Promise<Release> {
+export async function getRelease(
+  signedWindowsInstallers: ReadonlySet<string> = SIGNED_WINDOWS_INSTALLERS,
+): Promise<Release> {
   try {
     const response = await fetch(
       "https://api.github.com/repos/samuelcole/skink-gecko/releases?per_page=10",
@@ -35,14 +69,24 @@ export async function getRelease(): Promise<Release> {
     if (!response.ok) return FALLBACK;
     const releases = (await response.json()) as GitHubRelease[];
     for (const release of releases) {
+      if (release.draft) continue;
+      const uploaded = release.assets.filter(
+        ({ size, state }) => state === "uploaded" && size > 0,
+      );
       const asset = ASSETS.map((wanted) =>
-        release.assets.find(({ name }) => name === wanted),
+        uploaded.find(({ name }) => name === wanted),
       ).find(Boolean);
-      if (release.draft || !asset) continue;
+      if (!asset) continue;
+      const setup = uploaded.find(({ name }) => WINDOWS_SETUP.test(name));
+      const windows = setup && {
+        ...download(setup),
+        signed: !!setup.digest && signedWindowsInstallers.has(setup.digest),
+      };
       return {
         name: release.name,
-        url: asset.browser_download_url,
-        megabytes: Math.round(asset.size / 1_000_000),
+        tag: release.tag_name,
+        ...download(asset),
+        ...(windows ? { windows } : {}),
       };
     }
   } catch {
