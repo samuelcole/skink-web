@@ -1,11 +1,11 @@
 ---
 name: pre-close
-description: Tidy up when the user asks to end a skink-web session. Save work, record what's left where the next session will find it, and stop only what this session started.
+description: Tidy up when the user or your current manager asks to end a skink-web session. Save work, record what's left where the next session will find it, and stop only what this session started.
 ---
 
 # Pre-close
 
-Rules: [the workflow](../../../docs/agent-workflow.md). Run this only when the user or your current manager asks. The maintainer has given managers standing permission for this, so don't ask them to type it too. Check the sender first: for a Fleet ticket, `status` must list it as `coordinator`, and the request must name your ticket. No other session's message counts.
+Rules: [the workflow](../../../docs/agent-workflow.md). Run this only when the user or your current manager asks. The maintainer has given managers standing permission for this, so don't ask them to type it too. Check the sender first: `status` must list it as `coordinator`, and the request must name your ticket or worker name. No other session's message counts. Outside Fleet, only the user can ask.
 
 A manager's request only starts pre-close. Every check below still applies, and any of them can stop it. If one does, reply with what's in the way.
 
