@@ -1,39 +1,35 @@
 <!doctype html>
-<!--
-  The share image. `sh design/render.sh` draws it into app/opengraph-image.jpg.
-  Slack and some other apps crop it to the middle square, so the artwork fills
-  exactly that square and the words sit outside it.
--->
+<!-- `sh design/render.sh` draws this into app/opengraph-image.jpg. -->
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>Share image</title>
+    <title>Skink share image</title>
     <style>
       body {
         margin: 0;
         width: 1200px;
         height: 630px;
-        display: grid;
-        grid-template-columns: 285px 630px 285px;
-        align-items: center;
-        justify-items: center;
         overflow: hidden;
-        background: #fffefa;
-        color: #183e35;
-        font: 400 92px / 1 Georgia, serif;
-        letter-spacing: -0.055em;
       }
       img {
-        width: 630px;
-        height: 630px;
-        object-fit: cover;
-        object-position: 50% 62%;
+        display: block;
+      }
+      .name {
+        position: absolute;
+        inset: 0 0 auto;
+        height: 185px; /* Hide the bottom of the name at the sea line. */
+        overflow: hidden;
+        font: 400 112px Georgia, serif;
+        letter-spacing: -0.045em;
       }
     </style>
   </head>
   <body>
-    <span>Meet</span>
-    <img src="../app/coast.webp" alt="" />
-    <span>Skink.</span>
+    <img src="coast-wide.png" width="1200" height="630" alt="" />
+    <div class="name">
+      <svg width="1200" height="630" aria-hidden="true">
+        <text x="296" y="194" fill="#183e35">Skink</text>
+      </svg>
+    </div>
   </body>
 </html>

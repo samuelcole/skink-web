@@ -26,9 +26,9 @@ Vercel builds a preview for each pull request, and merging to `main` puts the ch
 - `DESIGN.md`: how the site looks, and why it differs from the app.
 - `app/globals.css`: colors, type and window shapes, from Carman Nareau's first-run design.
 - `app/coast.webp` and `public/mark.svg`: artwork from the same design. `app/icon.svg` is a copy of the mark.
-- `app/opengraph-image.jpg` and `app/apple-icon.png`: the image shared links show and the iPhone home-screen icon. `sh design/render.sh` redraws both from `design/share-image.html` and the mark.
+- `app/opengraph-image.jpg` and `app/apple-icon.png`: the image shared links show and the iPhone home-screen icon. `sh design/render.sh` draws the share image from `design/share-image.html` and the icon from the mark. The share image uses `design/coast-wide.png`, made with ChatGPT from the original coast artwork and approved by the maintainer for the site.
 - `AGENTS.md`, `docs/agent-workflow.md` and `.agents/`: how coding agents work here. `CLAUDE.md`, `.claude/` and `.codex/` point Claude Code and Codex to them.
 
 ## License
 
-The code is under the [Apache License 2.0](LICENSE). The artwork isn't covered by it: `app/apple-icon.png`, `app/coast.webp`, `app/icon.svg`, `app/opengraph-image.jpg` and `public/mark.svg`.
+The code is under the [Apache License 2.0](LICENSE). The artwork isn't covered by it: `app/apple-icon.png`, `app/coast.webp`, `app/icon.svg`, `app/opengraph-image.jpg`, `design/coast-wide.png` and `public/mark.svg`.
