@@ -1304,6 +1304,20 @@ footer {
   font-size: 14px;
 }
 
+.privacy-copy {
+  width: min(100% - 48px, 620px);
+  margin: 0 auto;
+}
+
+.privacy-copy p {
+  margin: 0.9em 0;
+}
+
+.privacy-copy a {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
 footer nav {
   flex-wrap: wrap;
   margin: 0 -12px;
