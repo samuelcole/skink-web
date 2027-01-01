@@ -1304,6 +1304,31 @@ footer {
   font-size: 14px;
 }
 
+.privacy-copy {
+  width: min(100%, 700px);
+  margin: 0 auto;
+  padding: clamp(24px, 5vw, 52px);
+  border-radius: 20px;
+  background: var(--paper);
+}
+
+.privacy-copy h1 {
+  margin-block: 12px 32px;
+}
+.privacy-copy h2 {
+  font-size: 26px;
+  margin-top: 28px;
+}
+
+.privacy-copy p {
+  margin: 0.9em 0;
+}
+
+.privacy-copy a {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
 footer nav {
   flex-wrap: wrap;
   margin: 0 -12px;
