@@ -59,7 +59,8 @@ export async function POST(request: Request) {
     SKINK_USAGE_VERSIONS: versions,
   } = process.env;
   if (!url || !token || !versions) return empty(204);
-  if (!versions.split(",").includes(version)) return empty(400);
+  if (!versions.split(",").some((entry) => entry.trim() === version))
+    return empty(400);
 
   const now = new Date();
   const day = now.toISOString().slice(0, 10);
