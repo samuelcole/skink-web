@@ -1305,8 +1305,19 @@ footer {
 }
 
 .privacy-copy {
-  width: min(100% - 48px, 620px);
+  width: min(100%, 700px);
   margin: 0 auto;
+  padding: clamp(24px, 5vw, 52px);
+  border-radius: 20px;
+  background: var(--paper);
+}
+
+.privacy-copy h1 {
+  margin-block: 12px 32px;
+}
+.privacy-copy h2 {
+  font-size: 26px;
+  margin-top: 28px;
 }
 
 .privacy-copy p {

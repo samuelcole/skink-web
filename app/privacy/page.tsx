@@ -10,9 +10,9 @@ export default function Privacy() {
         <h1>Privacy</h1>
         <h2>In the Skink app</h2>
         <p>
-          The usage count tells us how often Skink is used. It counts computers,
-          not people. If you use Skink on two computers, each can count
-          separately.
+          The usage count tells us how often Skink is used. It doesn’t tell us
+          how many different people use Skink. Separate computers or browser
+          profiles can each send a report.
         </p>
         <p>
           In Skink versions with <strong>Share usage counts</strong>, the app
